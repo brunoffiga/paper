@@ -72,7 +72,7 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="assets/js/boot.js" defer></script>
 <script type="module" src="assets/js/app.js"></script>
-<noscript><style>.sheet,.dock,button.btn{display:none}</style></noscript>
+<noscript><style>.sheet,.dock,.find,button.btn{display:none}</style></noscript>
 
 <script type="application/ld+json">
 {
@@ -144,26 +144,29 @@
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
 <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
 <symbol id="i-dn" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-<symbol id="i-fw" viewBox="0 0 24 24"><path d="M4 6v12M20 6v12M8 12h8m-8 0 2.5-2.5M8 12l2.5 2.5M16 12l-2.5-2.5M16 12l-2.5 2.5"/></symbol>
-<symbol id="i-fp" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </defs></svg>
 
-<header class="bar">
+<header class="top" id="top">
   <a class="brand" href="./" aria-label="Contradado"><img src="assets/img/logo.png" alt="" width="30" height="36"></a>
-  <div class="actions" role="group" aria-label="Document">
+  <div class="island" id="island" role="group" aria-label="Document">
     <button class="btn" id="b-find" type="button" aria-label="Search in document" aria-controls="find" aria-expanded="false" title="Search (Ctrl+F)"><svg><use href="#i-search"/></svg></button>
-    <a class="btn" href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes.pdf" aria-label="Download PDF" title="Download PDF"><svg><use href="#i-down"/></svg></a>
-    <a class="btn" href="governing-incompleteness.pdf" target="_blank" rel="noopener" aria-label="Open PDF in a new tab" title="Open PDF"><svg><use href="#i-open"/></svg></a>
-    <button class="btn fine" id="b-print" type="button" aria-label="Print" title="Print"><svg><use href="#i-print"/></svg></button>
+    <a class="btn" id="b-dl" href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes.pdf" aria-label="Download PDF" title="Download PDF"><svg><use href="#i-down"/></svg></a>
+    <a class="btn" id="b-open" href="governing-incompleteness.pdf" target="_blank" rel="noopener" aria-label="Open PDF in a new tab" title="Open PDF"><svg><use href="#i-open"/></svg></a>
     <button class="btn" id="b-full" type="button" aria-label="Full screen" aria-pressed="false" title="Full screen (F)"><svg><use id="u-full" href="#i-expand"/></svg></button>
+  </div>
+  <div class="find" id="find" role="search">
+    <input id="findq" type="search" aria-label="Find in document" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <output id="findout" aria-live="polite"></output>
+    <button class="btn" id="f-prev" type="button" aria-label="Previous match" title="Previous (Shift+Enter)"><svg><use href="#i-up"/></svg></button>
+    <button class="btn" id="f-next" type="button" aria-label="Next match" title="Next (Enter)"><svg><use href="#i-dn"/></svg></button>
+    <button class="btn" id="f-close" type="button" aria-label="Close search" title="Close (Esc)"><svg><use href="#i-x"/></svg></button>
   </div>
 </header>
 
@@ -174,21 +177,12 @@
   <span class="sep" aria-hidden="true"></span>
   <button class="btn" id="b-zo" type="button" aria-label="Zoom out" title="Zoom out (-)"><svg><use href="#i-minus"/></svg></button>
   <button class="btn" id="b-zi" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg><use href="#i-plus"/></svg></button>
-  <button class="btn" id="b-fw" type="button" aria-label="Fit to width" aria-pressed="false" title="Fit to width (2)"><svg><use href="#i-fw"/></svg></button>
-  <button class="btn" id="b-fp" type="button" aria-label="Fit to page" aria-pressed="false" title="Fit to page (0)"><svg><use href="#i-fp"/></svg></button>
 </section>
 
 <main id="reader" data-pdf="governing-incompleteness.pdf" aria-label="Article">
   <h1 class="sr">Governing incompleteness: coordinative adequacy and the limits of computational observation</h1>
   <div id="progress" role="progressbar" aria-label="Loading document" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
   <div class="sheet" aria-hidden="true"></div>
-  <div id="find" class="find" role="search" hidden>
-    <input id="findq" type="search" aria-label="Find in document" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-    <output id="findout" aria-live="polite"></output>
-    <button class="btn" id="f-prev" type="button" aria-label="Previous match" title="Previous (Shift+Enter)"><svg><use href="#i-up"/></svg></button>
-    <button class="btn" id="f-next" type="button" aria-label="Next match" title="Next (Enter)"><svg><use href="#i-dn"/></svg></button>
-    <button class="btn" id="f-close" type="button" aria-label="Close search" title="Close (Esc)"><svg><use href="#i-x"/></svg></button>
-  </div>
   <div id="viewerContainer" tabindex="0" role="region" aria-label="Document pages"><div id="viewer" class="pdfViewer"></div></div>
   <div id="fallback" class="fallback" role="alert" hidden>
     <p>The reader could not start.</p>

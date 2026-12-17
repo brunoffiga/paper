@@ -1,6 +1,7 @@
 /*
  * Contradado: single-publication reader.
- * PDF.js (self-hosted, legacy build) with a small custom interface.
+ * PDF.js (self-hosted, legacy build) with a small custom interface:
+ * a floating header that settles into an island on scroll, and a bottom island for pages and zoom.
  */
 import * as pdfjs from '../vendor/pdfjs/pdf.min.js';
 import { EventBus, PDFLinkService, PDFFindController, PDFViewer } from '../vendor/pdfjs/pdf_viewer.js';
@@ -10,11 +11,13 @@ root.dataset.state = 'loading';
 
 const $ = (id) => document.getElementById(id);
 const reader = $('reader'), container = $('viewerContainer'), viewerEl = $('viewer');
+const topBar = $('top'), island = $('island'), dock = document.querySelector('.dock');
 const PDF_URL = new URL(reader.dataset.pdf, document.baseURI).href;
 const LIB = new URL('../vendor/pdfjs/', import.meta.url).href;
 const MIN = 0.25, MAX = 5;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const coarse = matchMedia('(pointer: coarse)').matches;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileOS = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 pdfjs.GlobalWorkerOptions.workerSrc = LIB + 'pdf.worker.min.js';
@@ -34,11 +37,12 @@ const pdfViewer = new PDFViewer({
 linkService.setViewer(pdfViewer);
 
 let mode = 'auto', fitting = false, ready = false, numPages = 0, quietUntil = 0;
-let pinch = null, lastPinch = 0, touch = null, lastTap = null, tapTimer = 0;
-const bFw = $('b-fw'), bFp = $('b-fp');
+let pinch = null, pinchRaf = 0, lastPinch = 0, touch = null, lastTap = null, tapTimer = 0;
+let zoomRaf = 0, zoomTarget = 0;
 
-/* ---------- fit & zoom ---------- */
-// auto: comfortable reading width (= full width on phones); width: page fills the width; page: whole page visible.
+/* ---------- geometry ---------- */
+const padTop = () => parseFloat(getComputedStyle(viewerEl).paddingTop) || 0;
+// auto: comfortable reading size (= full width on phones); width: page fills the width; page: whole page visible.
 function scales() {
   const pv = pdfViewer.getPageView(0);
   if (!pv || !pv.viewport) return null;
@@ -46,34 +50,63 @@ function scales() {
   const W = container.clientWidth, H = container.clientHeight;
   const g = W < 600 ? 10 : 28;
   const width = (W - 2 * g) / w1;
-  const comfy = clamp(H * 0.95 * (w1 / h1), 820, 1100) / w1;
-  return { width, auto: Math.min(width, comfy), page: Math.min(width, (H - g - 84) / h1) };
+  const comfy = clamp((H - topBar.offsetHeight) * 0.95 * (w1 / h1), 820, 1100) / w1;
+  return { width, auto: Math.min(width, comfy), page: Math.min(width, (H - padTop() - 76) / h1) };
 }
-function fit(next = mode) {
-  const s = scales();
-  if (!s || !next) return;
-  quietUntil = performance.now() + 400;
-  fitting = true;
-  try { pdfViewer.currentScale = clamp(s[next], MIN, MAX); } finally { fitting = false; }
-  mode = next; syncFit(s);
-}
-function syncFit(s = scales()) {
-  const w = mode === 'width' || (mode === 'auto' && !!s && Math.abs(s.auto - s.width) < 0.01);
-  bFw.setAttribute('aria-pressed', w);
-  bFp.setAttribute('aria-pressed', mode === 'page');
-}
-function zoomBy(f, pt, delay = 0) {
-  const cur = pdfViewer.currentScale, t = clamp(cur * f, MIN, MAX);
-  if (Math.abs(t - cur) < 0.005) return;
-  quietUntil = performance.now() + 400;
+
+/* ---------- zoom engine ---------- */
+eventBus.on('scalechanging', () => { if (!fitting) mode = null; });
+function setScaleAt(s, pt, delay) {
+  const cur = pdfViewer.currentScale;
+  s = clamp(s, MIN, MAX);
+  if (Math.abs(s - cur) < 0.001) return;
+  quietUntil = performance.now() + 450;
   const r = container.getBoundingClientRect();
   const [x, y] = pt || [r.left + r.width / 2, r.top + r.height / 2];
-  pdfViewer.updateScale({ drawingDelay: delay, scaleFactor: t / cur, origin: [x - r.left + container.offsetLeft, y - r.top + container.offsetTop] });
+  pdfViewer.updateScale({ drawingDelay: delay, scaleFactor: s / cur, origin: [x - r.left + container.offsetLeft, y - r.top + container.offsetTop] });
 }
-eventBus.on('scalechanging', () => { if (!fitting) { mode = null; syncFit(); } });
-let raf = 0;
+// Short eased zoom; the page is re-rendered sharply once it settles.
+function animateTo(target, pt, done) {
+  cancelAnimationFrame(zoomRaf); zoomRaf = 0;
+  target = clamp(target, MIN, MAX);
+  const from = pdfViewer.currentScale;
+  if (reduceMotion.matches || Math.abs(target - from) < 0.002) { setScaleAt(target, pt, 0); if (done) done(); return; }
+  zoomTarget = target;
+  const t0 = performance.now(), D = 220;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / D), e = 1 - (1 - k) ** 3;
+    setScaleAt(from * (target / from) ** e, pt, k < 1 ? 400 : 0);
+    if (k < 1) zoomRaf = requestAnimationFrame(step);
+    else { zoomRaf = 0; if (done) done(); }
+  };
+  zoomRaf = requestAnimationFrame(step);
+}
+function fit(next = mode, animate = false) {
+  const s = scales();
+  if (!s || !next) return;
+  const settle = () => {
+    fitting = true;
+    try { pdfViewer.currentScale = clamp(s[next], MIN, MAX); } finally { fitting = false; }
+    mode = next;
+  };
+  if (animate) animateTo(s[next], null, settle);
+  else { cancelAnimationFrame(zoomRaf); zoomRaf = 0; settle(); }
+}
+// Zoom buttons and keys step by 25 % and stop at the reading size on the way through it.
+function zoomStep(dir) {
+  const s = scales();
+  if (!s) return;
+  const cur = zoomRaf ? zoomTarget : pdfViewer.currentScale;
+  if (coarse && dir < 0 && cur <= s.auto + 0.005) return; // on touch screens the reading size is the floor
+  const next = dir > 0 ? cur * 1.25 : cur / 1.25;
+  const through = dir > 0 ? cur < s.auto - 0.005 && next > s.auto + 0.005 : cur > s.auto + 0.005 && next < s.auto - 0.005;
+  // land exactly on the reading size when passing through it or ending close to it
+  if (through || Math.abs(next - s.auto) / s.auto < 0.12) fit('auto', true); else animateTo(next);
+}
+let refitRaf = 0;
 new ResizeObserver(() => {
-  if (ready && mode) { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => fit(mode)); }
+  if (ready && mode) { cancelAnimationFrame(refitRaf); refitRaf = requestAnimationFrame(() => fit(mode)); }
+  setIslandWidth();
 }).observe(container);
 
 /* ---------- pages ---------- */
@@ -84,11 +117,16 @@ function syncPage(n) {
   bNext.disabled = n >= numPages;
 }
 eventBus.on('pagechanging', (e) => syncPage(e.pageNumber));
+// Pages and link targets land where the first page starts, below the header.
+const clearHeader = () => { container.scrollTop = Math.max(0, container.scrollTop - padTop()); };
 function goto(n) {
   if (!(n >= 1 && n <= numPages)) return;
   pdfViewer.currentPageNumber = n;
-  // leave the same breathing room above the page as at the top of the document
-  container.scrollTop = Math.max(0, container.scrollTop - (container.clientWidth < 600 ? 10 : 28));
+  clearHeader();
+}
+for (const m of ['goToDestination', 'goToPage']) {
+  const orig = linkService[m].bind(linkService);
+  linkService[m] = async (...args) => { await orig(...args); clearHeader(); };
 }
 pgin.addEventListener('focus', () => pgin.select());
 pgin.addEventListener('change', () => {
@@ -97,30 +135,43 @@ pgin.addEventListener('change', () => {
   syncPage(pdfViewer.currentPageNumber);
 });
 pgin.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') { pgin.dispatchEvent(new Event('change')); container.focus({ preventScroll: true }); }
+  if (e.key === 'Enter') { pgin.dispatchEvent(new Event('change')); pgin.blur(); if (!coarse) container.focus({ preventScroll: true }); }
 });
 bPrev.onclick = () => goto(pdfViewer.currentPageNumber - 1);
 bNext.onclick = () => goto(pdfViewer.currentPageNumber + 1);
-$('b-zi').onclick = () => zoomBy(1.2);
-$('b-zo').onclick = () => zoomBy(1 / 1.2);
-bFw.onclick = () => fit('width');
-bFp.onclick = () => fit('page');
+$('b-zi').onclick = () => zoomStep(1);
+$('b-zo').onclick = () => zoomStep(-1);
 
-/* ---------- search ---------- */
+/* ---------- search: the island widens into a search field ---------- */
 const findBox = $('find'), findq = $('findq'), findout = $('findout'), bFind = $('b-find');
-function openFind() { findBox.hidden = false; bFind.setAttribute('aria-expanded', 'true'); findq.focus(); findq.select(); }
-function closeFind() {
-  findBox.hidden = true; bFind.setAttribute('aria-expanded', 'false'); findq.value = ''; findout.textContent = '';
-  eventBus.dispatch('findbarclose', { source: window });
-  container.focus({ preventScroll: true });
+const searching = () => root.classList.contains('searching');
+function setIslandWidth() { topBar.style.setProperty('--iw', island.offsetWidth + 'px'); }
+function openFind() {
+  if (!searching()) {
+    setIslandWidth();
+    root.classList.add('searching');
+    bFind.setAttribute('aria-expanded', 'true');
+    void findBox.offsetWidth; // apply visibility before focusing (keeps the keyboard on iOS)
+  }
+  findq.focus({ preventScroll: true }); findq.select();
 }
+function closeFind() {
+  if (!searching()) return;
+  root.classList.remove('searching');
+  bFind.setAttribute('aria-expanded', 'false');
+  findq.value = ''; findout.textContent = '';
+  eventBus.dispatch('findbarclose', { source: window });
+  if (coarse) findq.blur(); else container.focus({ preventScroll: true });
+}
+let findAt = 0;
 function doFind(type, back = false) {
+  findAt = performance.now();
   eventBus.dispatch('find', { source: window, type, query: findq.value, caseSensitive: false, entireWord: false, highlightAll: true, findPrevious: back, matchDiacritics: false, phraseSearch: true });
 }
 let ft = 0;
 findq.addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(() => doFind(''), 180); });
 findq.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(ft); doFind('again', e.shiftKey); } });
-bFind.onclick = () => (findBox.hidden ? openFind() : closeFind());
+bFind.onclick = openFind;
 $('f-next').onclick = () => doFind('again', false);
 $('f-prev').onclick = () => doFind('again', true);
 $('f-close').onclick = closeFind;
@@ -131,39 +182,43 @@ function showCount(state, mc) {
 }
 eventBus.on('updatefindmatchescount', (e) => showCount(0, e.matchesCount));
 eventBus.on('updatefindcontrolstate', (e) => { if (e.state !== 3) showCount(e.state, e.matchesCount); });
+// PDF.js scrolls the current match near the top edge; nudge it clear of the search field and the bottom island.
+let nudgeT = 0;
+eventBus.on('updatetextlayermatches', () => {
+  if (performance.now() - findAt > 1500) return;
+  clearTimeout(nudgeT);
+  nudgeT = setTimeout(() => requestAnimationFrame(() => {
+    const el = viewerEl.querySelector('.highlight.selected');
+    if (!el) return;
+    const r = el.getBoundingClientRect(), c = container.getBoundingClientRect();
+    const topSafe = findBox.getBoundingClientRect().bottom + 16, low = dock.getBoundingClientRect().top - 16;
+    if (r.top < topSafe && r.bottom > c.top) container.scrollTop -= topSafe + 32 - r.top;
+    else if (r.bottom > low && r.top < c.bottom) container.scrollTop += r.bottom - low + 32;
+  }), 40);
+});
 
-/* ---------- print, full screen ---------- */
-const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
-$('b-print').onclick = () => {
-  // Print the original PDF through the browser's own PDF engine; Safari prints PDFs from its own viewer.
-  if (safari) { window.open(PDF_URL, '_blank', 'noopener'); return; }
-  const f = document.createElement('iframe');
-  f.className = 'printframe'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.src = PDF_URL;
-  f.onload = () => {
-    try { f.contentWindow.focus(); f.contentWindow.print(); } catch { window.open(PDF_URL, '_blank', 'noopener'); }
-  };
-  document.body.append(f);
-  setTimeout(() => f.remove(), 120000);
-};
-const reqFS = root.requestFullscreen || root.webkitRequestFullscreen;
+/* ---------- full screen (where the browser supports it) ---------- */
+const bFull = $('b-full');
+const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-async function setImmersive(on) {
-  if (on) {
-    root.dataset.immersive = '';
-    if (reqFS) { try { await reqFS.call(root); } catch { /* expanded mode only (e.g. iPhone) */ } }
-  } else {
-    delete root.dataset.immersive;
-    if (fsEl()) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch { /* ignore */ } }
-  }
-  $('b-full').setAttribute('aria-pressed', on);
-  $('b-full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+if (!fsOK) bFull.hidden = true;
+async function toggleFull() {
+  if (!fsOK) return;
+  try {
+    if (fsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  } catch { /* refused by the browser */ }
+}
+function syncFull() {
+  const on = !!fsEl();
+  if (on) root.dataset.immersive = ''; else delete root.dataset.immersive;
+  bFull.setAttribute('aria-pressed', on);
+  bFull.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
   $('u-full').setAttribute('href', on ? '#i-shrink' : '#i-expand');
+  setIslandWidth();
 }
-const toggleFull = () => setImmersive(!('immersive' in root.dataset));
-$('b-full').onclick = toggleFull;
-for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) {
-  document.addEventListener(ev, () => { if (!fsEl() && 'immersive' in root.dataset) setImmersive(false); });
-}
+bFull.onclick = toggleFull;
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, syncFull);
 
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown', (e) => { if (e.key === 'Tab') root.classList.add('kbd'); }, true);
@@ -172,86 +227,115 @@ document.addEventListener('keydown', (e) => {
   if (!ready) return;
   const k = e.key;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
-  if (k === 'Escape') {
-    if (!findBox.hidden) closeFind();
-    else if ('immersive' in root.dataset && !fsEl()) setImmersive(false);
-    return;
-  }
+  if (k === 'Escape' && searching()) { closeFind(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
   const noHScroll = container.scrollWidth <= container.clientWidth + 1;
   switch (k) {
-    case '+': case '=': zoomBy(1.2); break;
-    case '-': case '_': zoomBy(1 / 1.2); break;
-    case '1': fit('auto'); break;
-    case '2': fit('width'); break;
-    case '0': fit('page'); break;
+    case '+': case '=': zoomStep(1); break;
+    case '-': case '_': zoomStep(-1); break;
+    case '1': fit('auto', true); break;
+    case '2': fit('width', true); break;
+    case '0': fit('page', true); break;
     case 'n': goto(pdfViewer.currentPageNumber + 1); break;
     case 'p': goto(pdfViewer.currentPageNumber - 1); break;
     case 'ArrowRight': if (!noHScroll) return; goto(pdfViewer.currentPageNumber + 1); break;
     case 'ArrowLeft': if (!noHScroll) return; goto(pdfViewer.currentPageNumber - 1); break;
-    case 'f': toggleFull(); break;
+    case 'f': if (!fsOK) return; toggleFull(); break;
     case '/': openFind(); break;
     default: return;
   }
   e.preventDefault();
 });
 
-/* ---------- scrolling: header rule, mobile dock ---------- */
-let scrolled = false, lastY = 0;
+/* ---------- scroll: logo travels with the page, actions settle into the island; bottom island steps aside on phones ---------- */
+let sRaf = 0, lastY = 0, isScrolled = false, isPast = false;
 const setDock = (on) => root.classList.toggle('dock-away', !on);
-container.addEventListener('scroll', () => {
-  const y = container.scrollTop;
-  if ((y > 2) !== scrolled) { scrolled = y > 2; root.classList.toggle('scrolled', scrolled); }
+function onScroll() {
+  sRaf = 0;
+  const y = Math.max(0, container.scrollTop);
+  topBar.style.setProperty('--sy', Math.min(y, 60).toFixed(1));
+  if ((y > 2) !== isScrolled) { isScrolled = y > 2; root.classList.toggle('scrolled', isScrolled); }
+  if ((y > 44) !== isPast) { isPast = y > 44; root.classList.toggle('past', isPast); }
   if (coarse && !pinch && performance.now() > quietUntil) {
     const dy = y - lastY;
-    if (y < 40 || y + container.clientHeight >= container.scrollHeight - 40 || dy < -8) setDock(true);
-    else if (dy > 8) setDock(false);
+    if (y < 40 || y + container.clientHeight >= container.scrollHeight - 40 || dy < -6) setDock(true);
+    else if (dy > 6) setDock(false);
   }
   lastY = y;
-}, { passive: true });
+}
+container.addEventListener('scroll', () => { if (!sRaf) sRaf = requestAnimationFrame(onScroll); }, { passive: true });
 
-/* ---------- touch: pinch, double tap, tap; trackpad: ctrl+wheel, Safari gestures ---------- */
-container.addEventListener('wheel', (e) => {
-  if (!(e.ctrlKey || e.metaKey)) return;
-  e.preventDefault();
-  zoomBy(Math.abs(e.deltaY) >= 40 ? (e.deltaY < 0 ? 1.1 : 1 / 1.1) : Math.exp(-e.deltaY * 0.012), [e.clientX, e.clientY], 120);
-}, { passive: false });
-
+/* ---------- touch & trackpad zoom ---------- */
 const span = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-container.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 2) { pinch = { d: span(e.touches), s: pdfViewer.currentScale }; touch = null; clearTimeout(tapTimer); }
-  else if (e.touches.length === 1) touch = { t: e.timeStamp, x: e.touches[0].clientX, y: e.touches[0].clientY };
+const mid = (t) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+function endPinch() {
+  cancelAnimationFrame(pinchRaf); pinchRaf = 0;
+  pinch = null;
+  // spring back to the reading size when pinched below it, and snap to it when close
+  const s = scales();
+  if (s && pdfViewer.currentScale < s.auto * 1.04) fit('auto', true);
+}
+// Pinch anywhere on the page zooms the document (the interface itself never scales).
+document.addEventListener('touchstart', (e) => {
+  if (!ready) return;
+  if (e.touches.length === 2) {
+    cancelAnimationFrame(zoomRaf); zoomRaf = 0;
+    pinch = { d: span(e.touches), s: pdfViewer.currentScale, t: pdfViewer.currentScale, mid: mid(e.touches) };
+    touch = null; clearTimeout(tapTimer);
+  } else if (e.touches.length === 1 && container.contains(e.target)) {
+    touch = { t: e.timeStamp, x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
 }, { passive: true });
-container.addEventListener('touchmove', (e) => {
+document.addEventListener('touchmove', (e) => {
   if (touch && Math.hypot(e.touches[0].clientX - touch.x, e.touches[0].clientY - touch.y) > 10) touch = null;
-  if (e.touches.length !== 2 || !pinch) return;
+  if (!pinch || e.touches.length !== 2) return;
   e.preventDefault();
   lastPinch = e.timeStamp;
-  const t = clamp(pinch.s * span(e.touches) / pinch.d, MIN, MAX);
-  zoomBy(t / pdfViewer.currentScale, [(e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2], 250);
+  const s = scales();
+  pinch.t = clamp(pinch.s * span(e.touches) / pinch.d, s ? s.auto * 0.6 : MIN, MAX);
+  pinch.mid = mid(e.touches);
+  if (!pinchRaf) pinchRaf = requestAnimationFrame(() => { pinchRaf = 0; if (pinch) setScaleAt(pinch.t, pinch.mid, 400); });
 }, { passive: false });
-container.addEventListener('touchend', (e) => {
-  if (e.touches.length < 2) pinch = null;
-  if (e.touches.length || !touch || e.changedTouches.length !== 1) return;
+function onTouchEnd(e) {
+  if (pinch && e.touches.length < 2) { lastPinch = e.timeStamp; endPinch(); return; }
+  if (e.type === 'touchcancel' || e.touches.length || !touch || e.changedTouches.length !== 1) return;
   const p = e.changedTouches[0], tap = touch; touch = null;
   if (e.timeStamp - tap.t > 300 || e.timeStamp - lastPinch < 500 || e.target.closest('a')) return;
   if (lastTap && e.timeStamp - lastTap.t < 320 && Math.hypot(p.clientX - lastTap.x, p.clientY - lastTap.y) < 30) {
+    // double tap: zoom in where tapped, or back to the reading size
     clearTimeout(tapTimer); lastTap = null;
-    if (mode) zoomBy(2, [p.clientX, p.clientY]); else fit('auto');
+    const s = scales();
+    if (!s) return;
+    if (pdfViewer.currentScale > s.auto * 1.05) fit('auto', true); else animateTo(s.auto * 2, [p.clientX, p.clientY]);
   } else {
+    // single tap on phones shows or hides the bottom island
     lastTap = { t: e.timeStamp, x: p.clientX, y: p.clientY };
     clearTimeout(tapTimer);
     if (coarse) tapTimer = setTimeout(() => setDock(root.classList.contains('dock-away')), 330);
   }
-}, { passive: true });
-let gesture = null;
-container.addEventListener('gesturestart', (e) => { e.preventDefault(); gesture = pinch ? null : pdfViewer.currentScale; });
-container.addEventListener('gesturechange', (e) => {
+}
+document.addEventListener('touchend', onTouchEnd, { passive: true });
+document.addEventListener('touchcancel', onTouchEnd, { passive: true });
+// Ctrl/⌘ + wheel and trackpad pinch (Chrome, Edge, Firefox)
+let wheelAcc = 1, wheelPt = null, wheelRaf = 0;
+document.addEventListener('wheel', (e) => {
+  if (!ready || !(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  cancelAnimationFrame(zoomRaf); zoomRaf = 0;
+  wheelAcc *= Math.abs(e.deltaY) >= 40 ? (e.deltaY < 0 ? 1.1 : 1 / 1.1) : Math.exp(-e.deltaY * 0.01);
+  wheelPt = [e.clientX, e.clientY];
+  if (!wheelRaf) wheelRaf = requestAnimationFrame(() => { wheelRaf = 0; setScaleAt(pdfViewer.currentScale * wheelAcc, wheelPt, 250); wheelAcc = 1; });
+}, { passive: false });
+// Trackpad pinch in Safari (gesture events); on iOS these also keep the browser from zooming the page.
+let gesture = null, gRaf = 0, gT = 1, gPt = null;
+document.addEventListener('gesturestart', (e) => { e.preventDefault(); gesture = pinch || !ready ? null : pdfViewer.currentScale; });
+document.addEventListener('gesturechange', (e) => {
   e.preventDefault();
   if (pinch || gesture === null) return;
-  zoomBy(clamp(gesture * e.scale, MIN, MAX) / pdfViewer.currentScale, [e.clientX, e.clientY], 250);
+  gT = gesture * e.scale; gPt = [e.clientX, e.clientY];
+  if (!gRaf) gRaf = requestAnimationFrame(() => { gRaf = 0; setScaleAt(gT, gPt, 300); });
 });
-container.addEventListener('gestureend', (e) => { e.preventDefault(); gesture = null; });
+document.addEventListener('gestureend', (e) => { e.preventDefault(); gesture = null; });
 
 /* ---------- load ---------- */
 const bar = $('progress');
@@ -260,12 +344,15 @@ function show() {
   ready = true;
   root.classList.add('ready'); root.dataset.state = 'ready';
   $('fallback').hidden = true;
+  setIslandWidth();
   if (!coarse) container.focus({ preventScroll: true });
   setTimeout(() => bar.remove(), 600);
 }
 function applyHash() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h) linkService.setHash(h);
+  if (!h) return;
+  linkService.setHash(h);
+  if (/(^|&)page=/.test(h)) clearHeader();
 }
 try {
   const task = pdfjs.getDocument({
