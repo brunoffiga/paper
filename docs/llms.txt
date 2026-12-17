@@ -1,0 +1,19 @@
+# Contradado
+
+> Independent research and engineering program in Management. This site is a single-publication page: it hosts the full text of one journal article.
+
+## Article
+
+- [Governing incompleteness: coordinative adequacy and the limits of computational observation](https://contradado.com.br/governing-incompleteness.pdf): full text (PDF, 12 pages). Bruno F. Figueiredo, Kybernetes (Emerald Publishing Limited), 2026. Conceptual paper. DOI 10.1108/K-06-2026-1700.
+- [Reader page](https://contradado.com.br/): the same article in an in-browser reader, with bibliographic metadata (Highwire Press tags and Schema.org JSON-LD).
+- [Publisher record (DOI)](https://doi.org/10.1108/K-06-2026-1700)
+
+## Summary
+
+The paper asks when representational incompleteness becomes an organizational coordination problem. It develops coordinative adequacy as a second-order, regime-level criterion for evaluating computational observation regimes, identifies consequential authority as the coupling that makes task-relevant loss operative, and treats justified non-computation and revision as constitutive of adequacy. Method: problem-driven conceptual synthesis grounded in second-order cybernetics, with a retrospective diagnostic application to the Post Office Horizon case.
+
+Keywords: coordinative adequacy; computational observation regimes; second-order cybernetics; representational loss; computational restraint; consequential authority.
+
+## Citation
+
+Figueiredo, B.F. (2026), "Governing incompleteness: coordinative adequacy and the limits of computational observation", Kybernetes, Emerald Publishing Limited, doi: 10.1108/K-06-2026-1700.
