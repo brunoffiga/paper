@@ -14,6 +14,10 @@ The paper asks when representational incompleteness becomes an organizational co
 
 Keywords: coordinative adequacy; computational observation regimes; second-order cybernetics; representational loss; computational restraint; consequential authority.
 
+## Author
+
+Bruno F. Figueiredo, independent researcher, São Paulo, Brazil. ORCID: https://orcid.org/0009-0005-4742-1093
+
 ## Citation
 
 Figueiredo, B.F. (2026), "Governing incompleteness: coordinative adequacy and the limits of computational observation", Kybernetes, Emerald Publishing Limited, doi: 10.1108/K-06-2026-1700.

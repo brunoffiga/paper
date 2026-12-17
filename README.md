@@ -2,7 +2,7 @@
 
 **Live:** [contradado.com.br](https://contradado.com.br)
 
-Figueiredo, B.F. (2026), "Governing incompleteness: coordinative adequacy and the limits of computational observation", *Kybernetes*, Emerald Publishing Limited. [doi:10.1108/K-06-2026-1700](https://doi.org/10.1108/K-06-2026-1700)
+[Figueiredo, B.F.](https://orcid.org/0009-0005-4742-1093) (2026), "Governing incompleteness: coordinative adequacy and the limits of computational observation", *Kybernetes*, Emerald Publishing Limited. [doi:10.1108/K-06-2026-1700](https://doi.org/10.1108/K-06-2026-1700)
 
 The paper asks when representational incompleteness becomes an organizational coordination problem. It develops *coordinative adequacy* as a second-order, regime-level criterion for evaluating computational observation regimes: incompleteness matters when task-relevant loss makes different states decision-equivalent and authorized use makes that loss consequential for affected parties. A retrospective application to the Post Office Horizon case probes the argument's diagnostic reach.
 
