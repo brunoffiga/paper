@@ -16,7 +16,7 @@ This repository is also a small, reusable template: one page that is one article
 - Quiet tools: the logo travels away with the page and four small tools settle into a floating island at the top: **Contents** (on narrower screens), **Cite**, **Download PDF** and **light/dark**. *Cite* opens a panel with APA 7, Emerald (Harvard), ABNT and BibTeX (with copy buttons) and `.bib` / `.ris` files for reference managers; *Contents* opens the section list. Panels close with the close button, Esc, a tap outside, or by pulling their title bar down. On phones the island steps aside while you read down and returns when you scroll up. Without JavaScript, *Contents* jumps to the section list and *Cite* is not shown (the citation metadata in the page head still serves reference managers).
 - Comfortable reading on any screen: a readable line length, wide tables scroll sideways on phones, figures scale to the screen. On wide screens the contents sit in the left margin and mark the section being read.
 - Light and dark: follows the system until the reader picks one with the island's button (remembered on that device, applied before the page paints). Figures sit on the paper by day and on a light plate at night. Prints cleanly (tools, contents and citation panel are left out), respects reduced motion, has a skip link and keeps keyboard focus visible.
-- Made to be found: Google Scholar (Highwire Press) tags with `citation_pdf_url` and `citation_fulltext_html_url`, Dublin Core, Open Graph, Schema.org `ScholarlyArticle` JSON-LD, `sitemap.xml`, open `robots.txt`, `llms.txt`.
+- Made to be found: Google Scholar (Highwire Press) tags with `citation_pdf_url` and `citation_fulltext_html_url`, Dublin Core, Open Graph, Schema.org JSON-LD (`ScholarlyArticle`, plus `WebSite` and `Organization` for the site name and logo), `sitemap.xml`, open `robots.txt`, `llms.txt`, and a GitHub Action that notifies IndexNow (Bing and others) after each deployment.
 - Static and self-contained: no build step, no framework, no analytics, no cookies, no third-party requests. Two small scripts (the saved light/dark choice; the island, panels, copy buttons and contents highlight); the page works without them.
 
 ### Make it yours
@@ -33,13 +33,14 @@ This repository is also a small, reusable template: one page that is one article
    | `assets/img/figure-*.webp` | Your figures. |
    | `assets/img/logo.png` | Your logo or wordmark: a transparent PNG, about 108 px tall. The page paints it in the brand colour of each theme (it is used as a mask), so one file serves light and dark. |
    | `assets/img/logo-dark.png` | The same logo in the dark-theme colour, used only by `404.html`. |
-   | `favicon.ico`, `assets/img/icon-192.png`, `assets/img/apple-touch-icon.png` | Your icons. |
+   | `favicon.ico` (16, 32 and 48 px), `assets/img/icon-192.png`, `assets/img/apple-touch-icon.png` | Your icons: square and opaque, with the mark bold enough to read at 16 px. Google shows the home page's icon beside your results; keep these file names, since Google prefers a stable icon address. |
+   | `assets/img/logo-512.png` | Your logo, 512 × 512, named in the `Organization` part of the JSON-LD (Google may show it as your logo). |
    | `assets/img/og.png` | Link-preview image, 1200 × 630. |
    | `404.html` | Title and logo text. |
    | `llms.txt` | A short, factual description of your article. |
    | `sitemap.xml`, `robots.txt` | Your domain. |
    | `CNAME` | Your custom domain, or delete the file if you don't use one. |
-   | `965ea759f7119a47be09bb9630d7d6e6.txt` | [IndexNow](https://www.indexnow.org) key for this site. Delete it, or create your own key file. |
+   | `965ea759f7119a47be09bb9630d7d6e6.txt` | [IndexNow](https://www.indexnow.org) key for this site. Delete it, or create your own: a `.txt` file whose name and content are the same key. The IndexNow workflow finds it by itself. |
    | `assets/css/site.css` | Optional: the colors at the top (`--paper`, `--ink`, `--brand`), light and dark. |
    | `CITATION.cff` (repository root) | Your article's citation. GitHub shows it as *Cite this repository*. |
 
@@ -58,6 +59,8 @@ This repository is also a small, reusable template: one page that is one article
 
    Without a custom domain the site lives at `https://USER.github.io/REPO/`: use that address in the metadata, `sitemap.xml` and `robots.txt`, and in `404.html` change `/assets/...` and `href="/"` to include `/REPO/`.
 
+7. **Tell search engines.** In [Google Search Console](https://search.google.com/search-console), add your domain, submit `sitemap.xml` and use *URL Inspection → Request indexing* on the home page (also after changing the title, description or icon). In [Bing Webmaster Tools](https://www.bing.com/webmasters), import the site from Search Console. From then on, `.github/workflows/indexnow.yml` notifies Bing and the other IndexNow engines after every deployment that changes `docs/`; Google does not use IndexNow.
+
 ### How it is built
 
 ```
@@ -70,6 +73,8 @@ docs/
   assets/img/           logo, figures, icons, preview image
   governing-incompleteness.pdf  .bib  .ris
   robots.txt  sitemap.xml  llms.txt  CNAME  .nojekyll  favicon.ico
+.github/workflows/
+  indexnow.yml          after each deployment, sends the sitemap's URLs to IndexNow
 ```
 
 ## License

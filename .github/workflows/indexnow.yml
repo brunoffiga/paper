@@ -1,0 +1,58 @@
+# Tells IndexNow search engines (Bing, Yandex, Naver, Seznam, Yep and others) that the site changed,
+# right after GitHub Pages publishes it. Google does not use IndexNow: use Search Console for Google.
+#
+# Everything comes from the site itself, so a copy of this template needs no edits:
+#   host     docs/CNAME
+#   key      the IndexNow key file in docs/ (a .txt named after its own key)
+#   URLs     every <loc> in docs/sitemap.xml
+# A deployment that changed nothing in docs/ (a README edit, say) sends nothing.
+# Run it by hand from the Actions tab (Run workflow) to send the URLs regardless.
+name: IndexNow
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      - name: Send the site's URLs to IndexNow
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          if [ "$MANUAL" != "true" ] && git rev-parse -q --verify HEAD~1 >/dev/null && git diff --quiet HEAD~1 HEAD -- docs/; then
+            echo "Nothing changed in docs/: nothing to send."; exit 0
+          fi
+          [ -f docs/CNAME ] || { echo "No docs/CNAME: IndexNow needs your own domain."; exit 0; }
+          host=$(tr -d ' \r\n' < docs/CNAME)
+          keyfile=""
+          for f in docs/*.txt; do
+            n=$(basename "$f" .txt)
+            if [[ "$n" =~ ^[A-Za-z0-9-]{8,128}$ ]] && [ "$(tr -d ' \r\n' < "$f")" = "$n" ]; then keyfile=$n; break; fi
+          done
+          [ -n "$keyfile" ] || { echo "No IndexNow key file in docs/: nothing to send."; exit 0; }
+          urls=$(grep -o '<loc>[^<]*</loc>' docs/sitemap.xml | sed -e 's/<loc>//' -e 's/<\/loc>//')
+          body=$(jq -n --arg host "$host" --arg key "$keyfile" --arg loc "https://$host/$keyfile.txt" --arg urls "$urls" \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: ($urls | split("\n") | map(select(length > 0)))}')
+          echo "$body"
+          code=$(curl -sS -o response.txt -w '%{http_code}' -X POST 'https://api.indexnow.org/indexnow' \
+            -H 'Content-Type: application/json; charset=utf-8' --data "$body")
+          echo "IndexNow answered HTTP $code"; cat response.txt || true
+          case "$code" in
+            200) echo "Accepted." ;;
+            202) echo "Received; the key is still being validated (normal the first time)." ;;
+            *) exit 1 ;;
+          esac
