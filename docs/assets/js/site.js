@@ -84,6 +84,59 @@
     copy.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
     body.appendChild(copy);
   }
+  /* hold the panel's top (title bar) and pull it down: past a short distance, or with a quick flick, it closes */
+  function resetDrag(dlg) {
+    dlg.classList.remove('dragging', 'settling', 'leaving');
+    dlg.style.transform = ''; dlg.style.removeProperty('--pull');
+  }
+  function dragToClose(dlg) {
+    var head = dlg.querySelector('.dlg-h');
+    if (!head || !window.PointerEvent) return;
+    var id = null, y0 = 0, dy = 0, lastY = 0, lastT = 0, v = 0, moving = false;
+    head.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('button') || dlg.classList.contains('leaving')) return;
+      id = e.pointerId; y0 = lastY = e.clientY; lastT = e.timeStamp; dy = 0; v = 0; moving = false;
+      try { head.setPointerCapture(id); } catch (err) {}
+    });
+    head.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id) return;
+      var d = e.clientY - y0;
+      if (!moving) {
+        if (Math.abs(d) < 6) return; // a tap stays a tap
+        moving = true; dlg.classList.remove('settling'); dlg.classList.add('dragging');
+      }
+      var dt = e.timeStamp - lastT;
+      if (dt > 0) v = 0.7 * ((e.clientY - lastY) / dt) + 0.3 * v;
+      lastY = e.clientY; lastT = e.timeStamp;
+      dy = d > 0 ? d : d / 6; // upwards it barely gives
+      dlg.style.transform = 'translate3d(0,' + dy + 'px,0)';
+      dlg.style.setProperty('--pull', Math.max(0, Math.min(1, 1 - dy / dlg.offsetHeight)).toFixed(3));
+    });
+    function end(e) {
+      if (e.pointerId !== id) return;
+      id = null;
+      if (!moving) return;
+      moving = false;
+      dlg.classList.remove('dragging');
+      var shut = e.type === 'pointerup' && dy > 0 && (dy > Math.min(120, dlg.offsetHeight * 0.3) || (v > 0.45 && dy > 24));
+      if (shut && reduceMotion.matches) { dlg.close(); return; }
+      if (shut) {
+        dlg.classList.add('leaving');
+        dlg.style.transform = 'translate3d(0,' + (innerHeight - dlg.getBoundingClientRect().top + 8) + 'px,0)';
+        dlg.style.setProperty('--pull', '0');
+        var done = false, finish = function () { if (!done) { done = true; dlg.close(); } };
+        dlg.addEventListener('transitionend', finish, { once: true });
+        setTimeout(finish, 320);
+      } else {
+        dlg.classList.add('settling');
+        dlg.style.transform = ''; dlg.style.removeProperty('--pull');
+        setTimeout(function () { dlg.classList.remove('settling'); }, 300);
+      }
+    }
+    head.addEventListener('pointerup', end);
+    head.addEventListener('pointercancel', end);
+  }
+
   function panel(btnId, dlgId, source) {
     var btn = $(btnId), dlg = $(dlgId);
     if (!canDialog || !btn || !dlg) return null;
@@ -97,7 +150,8 @@
       var cur = dlg.querySelector('a[aria-current]');
       if (cur) cur.scrollIntoView({ block: 'center' }); // the section being read, in view
     });
-    dlg.addEventListener('close', function () { root.classList.remove('dlg-open'); });
+    dlg.addEventListener('close', function () { root.classList.remove('dlg-open'); resetDrag(dlg); });
+    dragToClose(dlg);
     // a click on the dimmed page around the panel closes it
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
