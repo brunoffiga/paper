@@ -34,6 +34,7 @@ This repository is also a small, reusable template: one page that opens one PDF,
    | `llms.txt` | A short, factual description of your article. |
    | `sitemap.xml`, `robots.txt` | Your domain. |
    | `CNAME` | Your custom domain, or delete the file if you don't use one. |
+   | `965ea759f7119a47be09bb9630d7d6e6.txt` | [IndexNow](https://www.indexnow.org) key for this site. Delete it, or create your own key file. |
    | `assets/css/site.css` | Optional: the colors at the top (`--paper`, `--ink`, `--brand`). |
 
    Shortcut: search the project for `contradado.com.br`, `Contradado` and `governing-incompleteness`. Every match is something to replace.
@@ -67,3 +68,9 @@ docs/
 
 Keyboard: `Ctrl/⌘+F` or `/` search · `+` `-` zoom · `1` reading size · `2` fit width · `0` fit page · `n` `p` or `←` `→` change page · `f` full screen · `Esc` close.
 Links such as `/#page=5` open at that page.
+
+## License
+
+The site code (HTML, CSS and JavaScript) is released under the [MIT License](LICENSE): copy it, adapt it and use it for your own articles.
+PDF.js is © Mozilla and contributors, under the Apache License 2.0 ([`docs/assets/vendor/pdfjs/LICENSE`](docs/assets/vendor/pdfjs/LICENSE)).
+The MIT License does not cover the article PDF or the Contradado name and logo.
