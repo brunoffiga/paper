@@ -33,7 +33,7 @@ This repository is also a small, reusable template: one page that is one article
    | `assets/img/figure-*.webp` | Your figures. |
    | `assets/img/logo.png` | Your logo or wordmark: a transparent PNG, about 108 px tall. The page paints it in the brand colour of each theme (it is used as a mask), so one file serves light and dark. |
    | `assets/img/logo-dark.png` | The same logo in the dark-theme colour, used only by `404.html`. |
-   | `favicon.ico` (16, 32 and 48 px), `assets/img/icon-192.png`, `assets/img/apple-touch-icon.png` | Your icons: square and opaque, with the mark bold enough to read at 16 px. Google shows the home page's icon beside your results; keep these file names, since Google prefers a stable icon address. |
+   | `favicon.ico` (16, 32 and 48 px), `assets/img/icon-192.png`, `assets/img/apple-touch-icon.png` | Your icons, square, with the mark bold enough to read at 16 px. `favicon.ico` has a transparent background; the two PNGs are opaque (iOS fills transparency with black). Google shows the home page's icon beside your results; keep these file names, since Google prefers a stable icon address. |
    | `assets/img/logo-512.png` | Your logo, 512 × 512, named in the `Organization` part of the JSON-LD (Google may show it as your logo). |
    | `assets/img/og.png` | Link-preview image, 1200 × 630. |
    | `404.html` | Title and logo text. |
