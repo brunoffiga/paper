@@ -40,6 +40,8 @@ This repository is also a small, reusable template: one page that opens one PDF,
 
    Shortcut: search the project for `contradado.com.br`, `Contradado` and `governing-incompleteness`. Every match is something to replace.
 
+   If you edit `site.css`, `app.js` or `boot.js`, change the `?v=` value after them in `index.html` (any new value). Browsers then fetch the new files instead of mixing them with cached ones.
+
 3. **Check the PDF's internal title** (document properties). Browser tabs and search results show it, and publisher proofs often carry a file code instead of the article title.
 4. **Preview locally.** Serve the `docs` folder over HTTP; opening the file directly won't work:
 
@@ -67,7 +69,7 @@ docs/
   robots.txt  sitemap.xml  llms.txt  CNAME  .nojekyll  favicon.ico
 ```
 
-Keyboard: `Ctrl/⌘+F` or `/` search · `+` `-` zoom · `1` reading size · `2` fit width · `0` fit page · `n` `p` or `←` `→` change page · `f` full screen · `Esc` close search.
+Keyboard: `Ctrl/⌘+F` or `/` search · `+` `-` zoom · `1` reading size · `2` fit width · `0` fit page · `n` `p` or `←` `→` change page · `f` full screen · `Esc` close search · `Ctrl/⌘+P` opens the PDF for printing.
 Links such as `/#page=5` open at that page.
 
 ## License

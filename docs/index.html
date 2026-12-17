@@ -65,13 +65,13 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="modulepreload" href="assets/js/app.js">
+<link rel="modulepreload" href="assets/js/app.js?v=2209729d">
 <link rel="modulepreload" href="assets/vendor/pdfjs/pdf.min.js">
 <link rel="modulepreload" href="assets/vendor/pdfjs/pdf_viewer.js">
 <link rel="stylesheet" href="assets/vendor/pdfjs/pdf_viewer.css">
-<link rel="stylesheet" href="assets/css/site.css">
-<script src="assets/js/boot.js" defer></script>
-<script type="module" src="assets/js/app.js"></script>
+<link rel="stylesheet" href="assets/css/site.css?v=2209729d">
+<script src="assets/js/boot.js?v=2209729d" defer></script>
+<script type="module" src="assets/js/app.js?v=2209729d"></script>
 <noscript><style>.sheet,.dock,.find,button.btn{display:none}</style></noscript>
 
 <script type="application/ld+json">
@@ -159,7 +159,7 @@
     <a class="btn" id="b-dl" href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes.pdf" aria-label="Download PDF" title="Download PDF"><svg><use href="#i-down"/></svg></a>
     <button class="btn" id="b-full" type="button" aria-label="Full screen" aria-pressed="false" title="Full screen (F)"><svg><use id="u-full" href="#i-expand"/></svg></button>
   </div>
-  <div class="find" id="find" role="search">
+  <div class="find" id="find" role="search" inert>
     <input id="findq" type="search" aria-label="Find in document" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     <output id="findout" aria-live="polite"></output>
     <button class="btn" id="f-prev" type="button" aria-label="Previous match" title="Previous (Shift+Enter)"><svg><use href="#i-up"/></svg></button>
@@ -187,5 +187,6 @@
   </div>
   <noscript><div class="fallback"><a class="open" href="governing-incompleteness.pdf">Open the PDF</a></div></noscript>
 </main>
+<p class="print-note">To print the article, open the PDF: https://contradado.com.br/governing-incompleteness.pdf</p>
 </body>
 </html>

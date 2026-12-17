@@ -51,9 +51,10 @@ body{height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:va
 
 /* search: the island widens into a search field */
 .find{position:absolute;top:calc(var(--safe-t) + 5px);right:max(var(--edge),env(safe-area-inset-right));display:flex;align-items:center;gap:2px;width:min(420px,calc(100% - 2 * var(--edge)));padding:2px 2px 2px 14px;
-  clip-path:inset(0 0 0 calc(100% - var(--iw,170px)) round 15px);opacity:0;visibility:hidden;
-  transition:clip-path .32s var(--ease),opacity .16s .08s,visibility 0s .32s}
-.searching .find{clip-path:inset(0 0 0 0 round 15px);opacity:1;visibility:visible;transition:clip-path .32s var(--ease),opacity .1s,visibility 0s}
+  clip-path:inset(0 0 0 calc(100% - var(--iw,170px)) round 15px);opacity:0;pointer-events:none;
+  transition:clip-path .32s var(--ease),opacity .16s .08s}
+.top > .find{pointer-events:none}
+.searching .top > .find{clip-path:inset(0 0 0 0 round 15px);opacity:1;pointer-events:auto;transition:clip-path .32s var(--ease),opacity .1s}
 .searching .island{opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
 .find:focus-within{border-color:rgba(119,61,31,.4)}
 .find input{flex:1;min-width:0;height:40px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;outline:0}
@@ -74,6 +75,8 @@ body{height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:va
 .pdfViewer{--page-margin:0 auto 16px;--page-border:0;padding:var(--top) 0 112px}
 .pdfViewer .page{box-shadow:var(--page-shadow)}
 .pdfViewer .textLayer .highlight{--highlight-bg-color:rgba(119,61,31,.2);--highlight-selected-bg-color:rgba(119,61,31,.45)}
+/* the browser scrolls the current match to the top: keep it below the search field */
+.pdfViewer .textLayer .highlight.selected{scroll-margin-top:calc(var(--bar) + var(--safe-t) + 28px);scroll-margin-bottom:96px}
 .textLayer ::selection{background:rgba(119,61,31,.28)}
 
 /* page-shaped placeholder at the reader's initial size, so nothing jumps when the PDF appears */
@@ -103,3 +106,11 @@ body{height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:va
 .open:hover{background:rgba(119,61,31,.09)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* printing this page would print the reader; point to the PDF instead (Ctrl/⌘+P opens it directly) */
+.print-note{display:none}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  .top,.dock,#reader,#progress{display:none!important}
+  .print-note{display:block;margin:2cm;font:12pt/1.5 var(--serif);color:#000}
+}
