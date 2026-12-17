@@ -8,6 +8,7 @@
 - [Full text (PDF)](https://contradado.com.br/governing-incompleteness.pdf): the same author accepted manuscript as a PDF (13 pages).
 - [Citation (BibTeX)](https://contradado.com.br/governing-incompleteness.bib) · [Citation (RIS)](https://contradado.com.br/governing-incompleteness.ris)
 - [Version of record (DOI)](https://doi.org/10.1108/K-06-2026-1700)
+- Same work elsewhere: [Wikidata Q141952331](https://www.wikidata.org/wiki/Q141952331) · [OpenAlex W7221611547](https://openalex.org/W7221611547)
 
 ## Version and licence
 
