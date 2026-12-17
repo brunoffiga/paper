@@ -14,7 +14,8 @@ This repository is also a small, reusable template: one page that opens one PDF,
 
 - Opens straight into the document: continuous reading, zoom, search, text selection, full screen where the browser allows it, download.
 - Two quiet islands: as the page scrolls, the logo travels away and the actions settle into a floating island at the top (search expands from it); pages and zoom sit in a second island at the bottom.
-- Works on phones and tablets: pinch and double-tap zoom that spring back to the reading size; both islands step aside while reading and return when scrolling up or with a tap.
+- Works on phones and tablets: pinch and double-tap zoom that spring back to the reading size (the zoom buttons appear from tablet size up); both islands step aside while reading and return when scrolling up or with a tap.
+- In-page search is turned off on iPhone and iPad, where the iOS keyboard and viewport made it unreliable. To try it there anyway, set `SEARCH_ON_IOS = true` at the top of `app.js`.
 - Made to be found: Google Scholar (Highwire Press) tags, Dublin Core, Open Graph, Schema.org `ScholarlyArticle` JSON-LD, `sitemap.xml`, open `robots.txt`, `llms.txt`.
 - Static and self-contained: no build step, no framework, no analytics, no cookies, no third-party requests. PDF.js is bundled.
 - If JavaScript is off or the reader fails, a direct link to the PDF is shown.
@@ -69,7 +70,7 @@ docs/
   robots.txt  sitemap.xml  llms.txt  CNAME  .nojekyll  favicon.ico
 ```
 
-Keyboard: `Ctrl/⌘+F` or `/` search · `+` `-` zoom · `1` reading size · `2` fit width · `0` fit page · `n` `p` or `←` `→` change page · `f` full screen · `Esc` close search · `Ctrl/⌘+P` opens the PDF for printing.
+Keyboard: `Ctrl/⌘+F` or `/` search (not on iPhone or iPad) · `+` `-` zoom · `1` reading size · `2` fit width · `0` fit page · `n` `p` or `←` `→` change page · `f` full screen · `Esc` close search · `Ctrl/⌘+P` opens the PDF for printing.
 Links such as `/#page=5` open at that page.
 
 ## License

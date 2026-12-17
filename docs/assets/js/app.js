@@ -19,12 +19,19 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const coarse = matchMedia('(pointer: coarse)').matches;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileOS = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// In-page search is off on iPhone and iPad, where the iOS keyboard and viewport made it unreliable.
+// -webkit-touch-callout exists only in iOS WebKit, so the test matches every iOS browser and nothing else
+// (Safari on the Mac keeps search). site.css hides the button with the same test, so it never flashes.
+const SEARCH_ON_IOS = false;
+const iOS = CSS.supports('-webkit-touch-callout', 'none');
+const searchOn = !iOS || SEARCH_ON_IOS;
+if (iOS && searchOn) root.classList.add('ios-search');
 
 pdfjs.GlobalWorkerOptions.workerSrc = LIB + 'pdf.worker.min.js';
 
 const eventBus = new EventBus();
 const linkService = new PDFLinkService({ eventBus, externalLinkTarget: 2 /* new tab */, externalLinkRel: 'noopener noreferrer' });
-const findController = new PDFFindController({ linkService, eventBus });
+const findController = searchOn ? new PDFFindController({ linkService, eventBus }) : null;
 const pdfViewer = new PDFViewer({
   container, viewer: viewerEl, eventBus, linkService, findController,
   textLayerMode: 1,
@@ -166,6 +173,7 @@ $('b-zo').onclick = () => zoomStep(-1);
 
 /* ---------- search: the island widens into a search field ---------- */
 const findBox = $('find'), findq = $('findq'), findout = $('findout'), bFind = $('b-find');
+if (!searchOn) { findBox.remove(); bFind.remove(); }
 const searching = () => root.classList.contains('searching');
 function setIslandWidth() { topBar.style.setProperty('--iw', island.offsetWidth + 'px'); }
 // Keyboards on phones add trailing spaces, capitals and corrections; none of that should change what is found.
@@ -209,10 +217,12 @@ findq.addEventListener('keydown', (e) => {
   if (query() !== lastQuery) doFind(''); else doFind('again', e.shiftKey);
   if (coarse) findq.blur(); // the keyboard's search key shows the result instead of the keyboard
 });
-bFind.onclick = openFind;
-$('f-next').onclick = () => doFind('again', false);
-$('f-prev').onclick = () => doFind('again', true);
-$('f-close').onclick = closeFind;
+if (searchOn) {
+  bFind.onclick = openFind;
+  $('f-next').onclick = () => doFind('again', false);
+  $('f-prev').onclick = () => doFind('again', true);
+  $('f-close').onclick = closeFind;
+}
 function showCount(state, mc) {
   if (!query()) { findout.textContent = ''; return; }
   if (state === 1) { findout.textContent = 'No results'; return; }
@@ -252,7 +262,7 @@ document.addEventListener('pointerdown', () => root.classList.remove('kbd'), tru
 document.addEventListener('keydown', (e) => {
   if (!ready) return;
   const k = e.key;
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
+  if (searchOn && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k.toLowerCase() === 'f') { e.preventDefault(); openFind(); return; }
   // printing this page would print the reader, not the article: hand the PDF to the browser instead
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k.toLowerCase() === 'p') { e.preventDefault(); window.open(PDF_URL, '_blank', 'noopener'); return; }
   if (k === 'Escape' && searching()) { closeFind(); return; }
@@ -269,7 +279,7 @@ document.addEventListener('keydown', (e) => {
     case 'ArrowRight': if (!noHScroll) return; goto(pdfViewer.currentPageNumber + 1); break;
     case 'ArrowLeft': if (!noHScroll) return; goto(pdfViewer.currentPageNumber - 1); break;
     case 'f': if (!fsOK) return; toggleFull(); break;
-    case '/': openFind(); break;
+    case '/': if (!searchOn) return; openFind(); break;
     default: return;
   }
   e.preventDefault();
