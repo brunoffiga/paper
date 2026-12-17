@@ -31,13 +31,14 @@ This repository is also a small, reusable template: one page that opens one PDF,
    | `assets/img/logo.png` | Your logo or wordmark (transparent PNG, about 108 px tall). |
    | `favicon.ico`, `assets/img/icon-192.png`, `assets/img/apple-touch-icon.png` | Your icons. |
    | `assets/img/og.png` | Link-preview image, 1200 × 630. |
-   | `index.html` | The `<head>`: title, description, `citation_*` tags, `DC.*`, Open Graph and the JSON-LD block. In the body: the logo's `aria-label`, the hidden `<h1>` and the download file name. |
+   | `index.html` | The `<head>`: title, description, `citation_*` tags, `DC.*`, Open Graph and the JSON-LD block. In the body: the logo's `aria-label`, the hidden `<h1>` and `#about` block (citation and abstract, read by screen readers and crawlers that don't run JavaScript) and the download file name. |
    | `404.html` | Title and logo text. |
    | `llms.txt` | A short, factual description of your article. |
    | `sitemap.xml`, `robots.txt` | Your domain. |
    | `CNAME` | Your custom domain, or delete the file if you don't use one. |
    | `965ea759f7119a47be09bb9630d7d6e6.txt` | [IndexNow](https://www.indexnow.org) key for this site. Delete it, or create your own key file. |
    | `assets/css/site.css` | Optional: the colors at the top (`--paper`, `--ink`, `--brand`). |
+   | `CITATION.cff` (repository root) | Your article's citation. GitHub shows it as *Cite this repository*. |
 
    Shortcut: search the project for `contradado.com.br`, `Contradado` and `governing-incompleteness`. Every match is something to replace.
 

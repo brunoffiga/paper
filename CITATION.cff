@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "To cite the article published on this site, please use the reference below."
+title: "Governing incompleteness: coordinative adequacy and the limits of computational observation"
+authors:
+  - family-names: Figueiredo
+    given-names: Bruno F.
+    orcid: "https://orcid.org/0009-0005-4742-1093"
+url: "https://contradado.com.br/"
+preferred-citation:
+  type: article
+  title: "Governing incompleteness: coordinative adequacy and the limits of computational observation"
+  authors:
+    - family-names: Figueiredo
+      given-names: Bruno F.
+      orcid: "https://orcid.org/0009-0005-4742-1093"
+  journal: Kybernetes
+  publisher:
+    name: Emerald Publishing Limited
+  year: 2026
+  date-published: 2026-10-15
+  doi: 10.1108/K-06-2026-1700
+  url: "https://doi.org/10.1108/K-06-2026-1700"
+  issn: 0368-492X
+  keywords:
+    - Coordinative adequacy
+    - Computational observation regimes
+    - Second-order cybernetics
+    - Representational loss
+    - Computational restraint
+    - Consequential authority

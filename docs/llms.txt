@@ -4,8 +4,8 @@
 
 ## Article
 
-- [Governing incompleteness: coordinative adequacy and the limits of computational observation](https://contradado.com.br/governing-incompleteness.pdf): full text (PDF, 12 pages). Bruno F. Figueiredo, Kybernetes (Emerald Publishing Limited), 2026. Conceptual paper. DOI 10.1108/K-06-2026-1700.
-- [Reader page](https://contradado.com.br/): the same article in an in-browser reader, with bibliographic metadata (Highwire Press tags and Schema.org JSON-LD).
+- [Governing incompleteness: coordinative adequacy and the limits of computational observation](https://contradado.com.br/governing-incompleteness.pdf): full text (PDF, 12 pages). Bruno F. Figueiredo, Kybernetes (Emerald Publishing Limited), published online 15 October 2026. Conceptual paper. DOI 10.1108/K-06-2026-1700.
+- [Reader page](https://contradado.com.br/): the same article in an in-browser reader; the HTML also carries the full author abstract, the citation and bibliographic metadata (Highwire Press tags and Schema.org JSON-LD).
 - [Publisher record (DOI)](https://doi.org/10.1108/K-06-2026-1700)
 
 ## Summary
