@@ -73,8 +73,9 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=20261217d">
-<script src="assets/js/site.js?v=20261217d" defer></script>
+<script src="assets/js/theme.js?v=236dfa9f"></script>
+<link rel="stylesheet" href="assets/css/site.css?v=236dfa9f">
+<script src="assets/js/site.js?v=236dfa9f" defer></script>
 
 <script type="application/ld+json">
 {
@@ -218,51 +219,34 @@
 <body>
 <a class="skip" href="#article">Skip to the article</a>
 <svg class="sprite" aria-hidden="true" focusable="false"><defs>
-<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.5M4.5 12h.5M4.5 17.5h.5"/></symbol>
 <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9.5 7H6.5a1.5 1.5 0 0 0-1.5 1.5v3A1.5 1.5 0 0 0 6.5 13H9v1.5A2.5 2.5 0 0 1 6.5 17M19 7h-3a1.5 1.5 0 0 0-1.5 1.5v3A1.5 1.5 0 0 0 16 13h2.5v1.5A2.5 2.5 0 0 1 16 17"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.5 7.5 0 0 1 9.4 4.5a7.5 7.5 0 1 0 10.1 10.1z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </defs></svg>
-<header class="bar">
-  <div class="bar-in">
-    <a class="brand" href="./" aria-label="Contradado, top of the page"><picture><source srcset="assets/img/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="assets/img/logo.png" alt="" width="30" height="36"></picture></a>
-    <nav class="actions" aria-label="Article actions">
-      <a class="act" href="#cite"><svg aria-hidden="true"><use href="#i-quote"/></svg>Cite</a>
-      <a class="act primary" href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes-AAM.pdf" type="application/pdf"><svg aria-hidden="true"><use href="#i-down"/></svg><span><span class="long">Download </span>PDF</span></a>
-    </nav>
+<header class="top">
+  <a class="brand" href="./" aria-label="Contradado, top of the page"><span class="mark" aria-hidden="true"></span></a>
+  <div class="island" role="group" aria-label="Article tools">
+    <a class="btn" id="b-toc" href="#contents" aria-label="Contents" title="Contents"><svg aria-hidden="true"><use href="#i-list"/></svg></a>
+    <a class="btn" id="b-cite" href="#cite" aria-label="Cite this article" title="Cite"><svg aria-hidden="true"><use href="#i-quote"/></svg></a>
+    <a class="btn" id="b-pdf" href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes-AAM.pdf" type="application/pdf" aria-label="Download PDF" title="Download PDF"><svg aria-hidden="true"><use href="#i-down"/></svg></a>
+    <button class="btn" id="b-theme" type="button" aria-label="Switch to dark mode" title="Dark mode" hidden><svg aria-hidden="true"><use id="u-theme" href="#i-moon"/></svg></button>
   </div>
 </header>
 <main>
 <article id="article">
 <header class="front">
-  <p class="kicker">Kybernetes · Conceptual paper · Author accepted manuscript</p>
   <h1>Governing incompleteness: coordinative adequacy and the limits of computational observation</h1>
-  <p class="byline"><a href="https://orcid.org/0009-0005-4742-1093" rel="author">Bruno F. Figueiredo</a>, Independent Researcher, São Paulo, Brazil</p>
-  <p class="dates">Received 30 June 2026 · Revised 14 August 2026 · Accepted 12 September 2026 · Published online 15 October 2026 (EarlyCite)</p>
-  <p class="doi"><a href="https://doi.org/10.1108/K-06-2026-1700">https://doi.org/10.1108/K-06-2026-1700</a></p>
+  <p class="byline"><a href="https://orcid.org/0009-0005-4742-1093" rel="author">Bruno F. Figueiredo</a> <span class="aff">Independent Researcher, São Paulo, Brazil</span></p>
+  <p class="pub"><cite>Kybernetes</cite>, Emerald Publishing Limited, 2026. <a href="https://doi.org/10.1108/K-06-2026-1700">https://doi.org/10.1108/K-06-2026-1700</a></p>
+  <p class="dates">Received 30 June 2026, revised 14 August 2026, accepted 12 September 2026, published online 15 October 2026 (EarlyCite).</p>
   <div class="notice" role="note">
     <p><b>Version:</b> author accepted manuscript (AAM). <b>Version of record:</b> <cite>Kybernetes</cite>, Emerald Publishing Limited, <a href="https://doi.org/10.1108/K-06-2026-1700">https://doi.org/10.1108/K-06-2026-1700</a>.</p>
     <p>This author accepted manuscript is deposited under a <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">Creative Commons Attribution Non-commercial 4.0 International (CC BY-NC 4.0)</a> licence: non-commercial reuse is permitted with full attribution; for commercial use, contact permissions@emeraldinsight.com.</p>
     <p><b>Cite as:</b> Figueiredo, B.F. (2026), “Governing incompleteness: coordinative adequacy and the limits of computational observation”, <cite>Kybernetes</cite>, ahead-of-print, <a href="https://doi.org/10.1108/K-06-2026-1700">https://doi.org/10.1108/K-06-2026-1700</a>.</p>
   </div>
-<details class="cite" id="cite">
-<summary>Cite this article</summary>
-<div class="cite-body">
-<p>Please cite the version of record.</p>
-<div class="fmt"><p class="fmt-h">APA 7<button class="copy" type="button" data-for="c-apa" hidden>Copy</button></p><p class="fmt-t" id="c-apa">Figueiredo, B. F. (2026). Governing incompleteness: Coordinative adequacy and the limits of computational observation. <i>Kybernetes</i>. Advance online publication. https://doi.org/10.1108/K-06-2026-1700</p></div>
-<div class="fmt"><p class="fmt-h">Emerald (Harvard)<button class="copy" type="button" data-for="c-harvard" hidden>Copy</button></p><p class="fmt-t" id="c-harvard">Figueiredo, B.F. (2026), “Governing incompleteness: coordinative adequacy and the limits of computational observation”, <i>Kybernetes</i>, ahead-of-print, https://doi.org/10.1108/K-06-2026-1700</p></div>
-<div class="fmt"><p class="fmt-h">ABNT<button class="copy" type="button" data-for="c-abnt" hidden>Copy</button></p><p class="fmt-t" id="c-abnt">FIGUEIREDO, Bruno F. Governing incompleteness: coordinative adequacy and the limits of computational observation. <b>Kybernetes</b>, 2026. DOI: https://doi.org/10.1108/K-06-2026-1700.</p></div>
-<div class="fmt"><p class="fmt-h">BibTeX<button class="copy" type="button" data-for="c-bib" hidden>Copy</button></p><pre class="fmt-t" id="c-bib">@article{figueiredo2026governing,
-  author    = {Figueiredo, Bruno F.},
-  title     = {Governing incompleteness: coordinative adequacy and the limits of computational observation},
-  journal   = {Kybernetes},
-  publisher = {Emerald Publishing Limited},
-  year      = {2026},
-  issn      = {0368-492X},
-  doi       = {10.1108/K-06-2026-1700},
-  url       = {https://doi.org/10.1108/K-06-2026-1700}
-}</pre></div>
-<p class="files">Download: <a href="governing-incompleteness.bib" download>BibTeX (.bib)</a> · <a href="governing-incompleteness.ris" download>RIS (.ris)</a></p>
-</div>
-</details>
 </header>
 
 <section id="abstract" class="abstract">
@@ -278,8 +262,8 @@
 <p><b>Paper type</b> Conceptual paper</p>
 </section>
 
-<nav class="toc" aria-label="Contents">
-<h2>Contents</h2>
+<nav class="toc" id="contents" aria-labelledby="toc-h">
+<h2 id="toc-h">Contents</h2>
 <ol>
 <li><a href="#s1">1. Introduction: from representational completeness to coordinative adequacy</a></li>
 <li><a href="#s2">2. Beyond the trivial machine</a></li>
@@ -323,7 +307,7 @@
 <p>Euclid’s Wall isolates the narrower representational condition: task-relevant differences become decision-equivalent. Consider distinct states in a higher-dimensional space projected onto a lower-dimensional surface (Figure 1). Organizations have more potentially relevant dimensions than any surface displays; dashboards, scorecards and classifications project selected dimensions onto a lower-dimensional surface. Distinct states can cast the same shadow; a decision rule restricted to that projection must treat them alike. The issue is not appearance against reality but how consequential differences can be lost when distinct organizational states share a projection.</p>
 <p>Within a representation, organizational states that differ in provisionally relevant respects can be rendered decision-equivalent. The concern is not everything omitted by a projection, but the loss of a relevant distinction in the act of representing. Loss may arise through formalization, inscription or computation under technical, social or organizational constraints (Alaimo and Kallinikos, 2022). Such loss is structural rather than pejorative: projection is necessarily selective, and loss by itself establishes neither error nor coordinative inadequacy. A lost distinction acquires organizational significance only when evidence grounded in the task and affected parties shows that it would alter a responsibility, right, risk, dependency or consequence within the task specification.</p>
 <figure id="figure-1">
-<img src="assets/img/figure-1.webp" width="900" height="1046" loading="lazy" decoding="async" alt="Four solids on the left (a cylinder, a sphere, a pyramid and a cone) project onto a wall on the right as only two flat shapes: the cylinder and the sphere both become circles, the pyramid and the cone both become triangles.">
+<span class="plate"><img src="assets/img/figure-1.webp" width="900" height="1046" loading="lazy" decoding="async" alt="Four solids on the left (a cylinder, a sphere, a pyramid and a cone) project onto a wall on the right as only two flat shapes: the cylinder and the sphere both become circles, the pyramid and the cone both become triangles."></span>
 <figcaption><b>Figure 1.</b> Euclid’s Wall: distinct states can map to the same lower-dimensional representation. <span class="src">Source: Author’s own work</span></figcaption>
 </figure>
 <p>Within computational observation regimes, representations give operational form to necessary trivialization by making selected distinctions available for decision. Classification enables and silences (Bowker and Star, 1999). The narrower concern here is when such selection makes task-relevant differences decision-equivalent. Partiality is constitutive of observation; inadequacy depends on what the task and its consequences require.</p>
@@ -334,7 +318,7 @@
 <p>The coupling may be formal or informal, automated or discretionary: workflow rules, sanctions, routines, deference or absent alternatives. A representation may be consulted, serve as a criterion or target, define a threshold or determine action. Consequential authority comes from the rule or practice authorizing use, not the represented value. Organizations may formalize representations and rules while only partly observing pathways into conduct.</p>
 <p>As consequential authority increases, attention, resources and conduct may shift toward distinctions a representation privileges. Changes in conduct, coordination or outcomes attributable to that coupling are reflexive effects; they do not by themselves establish inadequacy. Whether an effect is adverse is assessed through task-specific outcomes across affected parties using evidence not exhausted by the regime’s categories.</p>
 <figure id="figure-2">
-<img src="assets/img/figure-2.webp" width="1200" height="731" loading="lazy" decoding="async" alt="Diagram. Organization leads, through the computational observation regime, to a computed representation; the computed representation leads, through consequential authority, to consequential decisions; consequential decisions alter conduct and coordination in the organization (solid path). A dashed path labelled self-confirmation returns from consequential decisions to the computed representation.">
+<span class="plate"><img src="assets/img/figure-2.webp" width="1200" height="731" loading="lazy" decoding="async" alt="Diagram. Organization leads, through the computational observation regime, to a computed representation; the computed representation leads, through consequential authority, to consequential decisions; consequential decisions alter conduct and coordination in the organization (solid path). A dashed path labelled self-confirmation returns from consequential decisions to the computed representation."></span>
 <figcaption><b>Figure 2.</b> Pathways from computed representation to reflexive effects. <span class="src">Source: Author’s own work</span></figcaption>
 </figure>
 <p>The solid path in Figure 2 shows the representation entering consequential decisions and altering conduct and coordination; the dashed path marks possible self-confirmation when resulting traces re-enter the regime. Reflexive effects do not require self-confirmation; evidence requires attributable change along the solid pathway, not temporal succession or correlation alone.</p>
@@ -356,7 +340,8 @@
 <p>Coordinative adequacy does not replace requisite variety. Ashby’s law concerns regulatory capacity relative to specified disturbances and essential variables (Ashby, 1956); this account asks how computational observation regimes make them observable, consequential and revisable. The good-regulator theorem requires a system model (Conant and Ashby, 1970), but does not settle which task-relevant differences it should preserve or how its outputs enter decisions. Beer (1979), critical systems heuristics (Ulrich and Reynolds, 2020) and algorithmic-control research (Kellogg et al., 2020) respectively address variety management, boundary judgments concerning affected parties and power redistribution. Coordinative adequacy explains their relation under representational incompleteness.</p>
 <figure id="table-1" class="table">
 <figcaption><b>Table I.</b> Task-relative computational boundary judgments and governance responses</figcaption>
-<div class="scroll"><table>
+<div class="scroll" tabindex="0" role="region" aria-label="Table I">
+<table>
 <thead><tr><th scope="col">Provisional boundary judgment</th><th scope="col">Boundary question</th><th scope="col">Governance response</th></tr></thead>
 <tbody>
 <tr><th scope="row">Not required for coordination</th><td>Would computing or retaining the distinction materially improve governance of task-relevant dependencies or consequences?</td><td>Omit deliberately; base inclusion on coordinative relevance rather than technical availability.</td></tr>
@@ -450,10 +435,39 @@
 </ul>
 </section>
 </article>
+<section id="cite" class="cite" aria-labelledby="cite-h">
+<h2 id="cite-h">How to cite</h2>
+<div class="cite-body">
+<p>Please cite the version of record.</p>
+<div class="fmt"><p class="fmt-h">APA 7<button class="copy" type="button" hidden>Copy</button></p><p class="fmt-t" id="c-apa">Figueiredo, B. F. (2026). Governing incompleteness: Coordinative adequacy and the limits of computational observation. <i>Kybernetes</i>. Advance online publication. https://doi.org/10.1108/K-06-2026-1700</p></div>
+<div class="fmt"><p class="fmt-h">Emerald (Harvard)<button class="copy" type="button" hidden>Copy</button></p><p class="fmt-t" id="c-harvard">Figueiredo, B.F. (2026), “Governing incompleteness: coordinative adequacy and the limits of computational observation”, <i>Kybernetes</i>, ahead-of-print, https://doi.org/10.1108/K-06-2026-1700</p></div>
+<div class="fmt"><p class="fmt-h">ABNT<button class="copy" type="button" hidden>Copy</button></p><p class="fmt-t" id="c-abnt">FIGUEIREDO, Bruno F. Governing incompleteness: coordinative adequacy and the limits of computational observation. <b>Kybernetes</b>, 2026. DOI: https://doi.org/10.1108/K-06-2026-1700.</p></div>
+<div class="fmt"><p class="fmt-h">BibTeX<button class="copy" type="button" hidden>Copy</button></p><pre class="fmt-t" id="c-bib">@article{figueiredo2026governing,
+  author    = {Figueiredo, Bruno F.},
+  title     = {Governing incompleteness: coordinative adequacy and the limits of computational observation},
+  journal   = {Kybernetes},
+  publisher = {Emerald Publishing Limited},
+  year      = {2026},
+  issn      = {0368-492X},
+  doi       = {10.1108/K-06-2026-1700},
+  url       = {https://doi.org/10.1108/K-06-2026-1700}
+}</pre></div>
+<p class="files"><a href="governing-incompleteness.bib" download>BibTeX file (.bib)</a> <a href="governing-incompleteness.ris" download>RIS file (.ris)</a> <a href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes-AAM.pdf">PDF</a></p>
+</div>
+</section>
 </main>
 <footer class="foot">
   <p>Author accepted manuscript, <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">CC BY-NC 4.0</a>. Version of record: <a href="https://doi.org/10.1108/K-06-2026-1700">doi:10.1108/K-06-2026-1700</a>.</p>
-  <p><a href="governing-incompleteness.pdf">Download PDF</a> · <a href="#cite">Cite</a> · <a href="https://orcid.org/0009-0005-4742-1093">Author on ORCID</a></p>
+  <p class="links"><a href="governing-incompleteness.pdf">Download PDF</a> <a href="#cite">How to cite</a> <a href="https://orcid.org/0009-0005-4742-1093">Author on ORCID</a></p>
 </footer>
+<p class="sr" id="live" aria-live="polite"></p>
+<dialog class="dlg" id="dlg-toc" aria-labelledby="dlg-toc-h"><div class="dlg-in">
+  <div class="dlg-h"><h2 id="dlg-toc-h" tabindex="-1">Contents</h2><button class="btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-b"></div>
+</div></dialog>
+<dialog class="dlg" id="dlg-cite" aria-labelledby="dlg-cite-h"><div class="dlg-in">
+  <div class="dlg-h"><h2 id="dlg-cite-h" tabindex="-1">Cite this article</h2><button class="btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-b"></div>
+</div></dialog>
 </body>
 </html>

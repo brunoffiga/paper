@@ -1,38 +1,148 @@
-// Small extras; the page works without them.
+// Small extras; every word of the page is in the HTML and it works without them.
 (function () {
   'use strict';
-  // "Cite" in the bar opens the citation panel.
-  var cite = document.getElementById('cite');
-  function openCite() { if (cite && location.hash === '#cite') cite.open = true; }
-  window.addEventListener('hashchange', openCite);
-  openCite();
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+  var coarse = matchMedia('(pointer: coarse)').matches;
+  var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  var live = $('live');
+  var say = function (t) { if (live) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); } };
 
-  // Copy buttons next to each citation format.
-  if (navigator.clipboard && window.isSecureContext) {
-    document.querySelectorAll('.copy').forEach(function (b) {
-      b.hidden = false;
-      b.addEventListener('click', function () {
-        var t = document.getElementById(b.dataset.for);
-        navigator.clipboard.writeText(t.innerText.trim()).then(function () {
-          var l = b.textContent; b.textContent = 'Copied';
-          setTimeout(function () { b.textContent = l; }, 1500);
-        });
+  /* ---------- light and dark: the system decides until the reader chooses ---------- */
+  var sys = matchMedia('(prefers-color-scheme: dark)');
+  var bTheme = $('b-theme'), uTheme = $('u-theme');
+  var theme = function () { return root.getAttribute('data-theme') || (sys.matches ? 'dark' : 'light'); };
+  function paintTheme() {
+    var dark = theme() === 'dark';
+    uTheme.setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    bTheme.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    bTheme.title = dark ? 'Light mode' : 'Dark mode';
+    var paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', paper); });
+  }
+  bTheme.hidden = false;
+  bTheme.addEventListener('click', function () {
+    var next = theme() === 'dark' ? 'light' : 'dark';
+    var isSystem = next === (sys.matches ? 'dark' : 'light');
+    if (isSystem) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', next);
+    try { if (isSystem) localStorage.removeItem('theme'); else localStorage.setItem('theme', next); } catch (e) { /* private mode: this visit only */ }
+    paintTheme();
+  });
+  if (sys.addEventListener) sys.addEventListener('change', paintTheme); else if (sys.addListener) sys.addListener(paintTheme);
+  paintTheme();
+
+  /* ---------- the island: glass once the page moves; on touch screens it steps aside while reading ---------- */
+  // Only the reader's own finger hides it (a drag and the momentum after it); jumps to a section never do.
+  var scrolled = false, away = false, lastY = window.scrollY, run = 0, drag = null, userUntil = 0, quietUntil = 0, raf = 0;
+  var quiet = function (ms) { quietUntil = Math.max(quietUntil, performance.now() + (ms || 900)); };
+  function setAway(on) { if (on !== away) { away = on; root.classList.toggle('chrome-away', on); } }
+  function onScroll() {
+    raf = 0;
+    var now = performance.now(), y = Math.max(0, window.scrollY), dy = y - lastY;
+    lastY = y;
+    if ((y > 4) !== scrolled) { scrolled = y > 4; root.classList.toggle('scrolled', scrolled); }
+    if (!coarse) return;
+    if (y < 80 || y + window.innerHeight >= document.documentElement.scrollHeight - 48) { run = 0; setAway(false); return; }
+    var byFinger = (drag && drag.moved) || now < userUntil;
+    if (!byFinger || now < quietUntil) { run = 0; return; }
+    userUntil = now + 220; // momentum keeps arriving as scroll events
+    if (dy && (dy > 0) !== (run > 0)) run = 0;
+    run += dy;
+    if (run > 24) setAway(true); else if (run < -32) setAway(false);
+  }
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+  document.addEventListener('touchstart', function (e) {
+    drag = (e.touches.length === 1 && !e.target.closest('.island, dialog'))
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY, moved: false } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (drag && !drag.moved && Math.abs(e.touches[0].clientY - drag.y) + Math.abs(e.touches[0].clientX - drag.x) > 8) drag.moved = true;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!e.touches.length && drag) { if (drag.moved) userUntil = performance.now() + 300; drag = null; }
+  }, { passive: true });
+  window.addEventListener('wheel', function () { userUntil = performance.now() + 250; }, { passive: true });
+  // in-page links (contents, skip link, figure references) are jumps, not reading
+  document.addEventListener('click', function (e) { if (e.target.closest('a[href^="#"]')) quiet(1500); });
+  onScroll();
+
+  /* ---------- the logo takes you back to the start, without reloading ---------- */
+  document.querySelector('.brand').addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    quiet(1500);
+    window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- panels: contents and citation (without JavaScript the buttons jump to those sections) ---------- */
+  var canDialog = typeof HTMLDialogElement === 'function' && 'showModal' in HTMLDialogElement.prototype;
+  var copyOk = !!(navigator.clipboard && window.isSecureContext);
+  function cloneInto(dlg, source) {
+    var body = dlg.querySelector('.dlg-b'), copy = source.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    body.appendChild(copy);
+  }
+  function panel(btnId, dlgId, source) {
+    var btn = $(btnId), dlg = $(dlgId);
+    if (!canDialog || !btn || !dlg || !source) return null;
+    cloneInto(dlg, source);
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      dlg.showModal();
+      dlg.querySelector('h2').focus(); // start at the panel's title: announced, and no focus ring on a button
+      root.classList.add('dlg-open');
+      var cur = dlg.querySelector('a[aria-current]');
+      if (cur) cur.scrollIntoView({ block: 'center' }); // the section being read, in view
+    });
+    dlg.addEventListener('close', function () { root.classList.remove('dlg-open'); });
+    // a click on the dimmed page around the panel closes it
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
+    return dlg;
+  }
+  var tocList = document.querySelector('#contents ol');
+  var dToc = panel('b-toc', 'dlg-toc', tocList);
+  var dCite = panel('b-cite', 'dlg-cite', document.querySelector('#cite .cite-body'));
+  if (dToc) dToc.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var target = document.getElementById(a.getAttribute('href').slice(1));
+    quiet(1500);
+    dToc.close();
+    // after the jump, keyboard focus continues from the section itself
+    if (target) setTimeout(function () { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }, 0);
+  });
+
+  /* ---------- copy buttons beside each citation format ---------- */
+  if (copyOk) {
+    document.querySelectorAll('.copy').forEach(function (b) { b.hidden = false; });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.copy');
+      if (!b) return;
+      var t = b.closest('.fmt').querySelector('.fmt-t');
+      navigator.clipboard.writeText(t.innerText.trim()).then(function () {
+        var label = b.textContent; b.textContent = 'Copied'; say('Citation copied');
+        setTimeout(function () { b.textContent = label; }, 1500);
       });
     });
   }
 
-  // On wide screens, mark the section being read in the contents.
+  /* ---------- the contents mark the section being read ---------- */
   if (!('IntersectionObserver' in window)) return;
-  var links = {}, cur = null;
-  document.querySelectorAll('.toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      var a = links[e.target.id];
-      if (!a || a === cur) return;
-      if (cur) cur.removeAttribute('aria-current');
-      a.setAttribute('aria-current', 'true'); cur = a;
+  var ids = [];
+  document.querySelectorAll('#contents a[href^="#"]').forEach(function (a) { ids.push(a.getAttribute('href').slice(1)); });
+  var current = null;
+  function mark(id) {
+    if (id === current) return;
+    current = id;
+    document.querySelectorAll('.toc a, #dlg-toc a').forEach(function (a) {
+      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
   }, { rootMargin: '-20% 0px -70% 0px' });
-  Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+  ids.forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
 })();

@@ -5,21 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | Contradado</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f1ece3">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1ece3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1512" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <style>
-:root{color-scheme:light}
+:root{color-scheme:light;--paper:#f1ece3;--muted:#6b5c51;--brand:#773d1f;--soft:rgba(119,61,31,.08)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#1a1512;--muted:#a8998a;--brand:#d79a6e;--soft:rgba(215,154,110,.11)}}
 html,body{height:100%;margin:0}
-body{display:grid;place-content:center;justify-items:center;gap:22px;padding:16px;text-align:center;background:#f1ece3;color:#6b5c51;font:15px/1.4 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-img{display:block;height:72px;width:auto}
+body{display:grid;place-content:center;justify-items:center;gap:22px;padding:16px;text-align:center;background:var(--paper);color:var(--muted);font:17px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+img{display:block;width:60px;height:72px}
 p{margin:0}
-a{padding:10px 18px;border:1px solid #773d1f;border-radius:10px;color:#773d1f;text-decoration:none}
-a:hover{background:rgba(119,61,31,.09)}
-a:focus-visible{outline:2px solid #773d1f;outline-offset:2px}
+a{padding:10px 18px;border:1px solid var(--brand);border-radius:12px;color:var(--brand);text-decoration:none}
+a:hover{background:var(--soft)}
+a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 </style>
 </head>
 <body>
-<img src="/assets/img/logo.png" alt="Contradado" width="59" height="72">
+<picture><source srcset="/assets/img/logo-dark.png" media="(prefers-color-scheme: dark)"><img src="/assets/img/logo.png" alt="Contradado" width="60" height="72"></picture>
 <p>This page does not exist.</p>
 <a href="/">Read the article</a>
 </body>

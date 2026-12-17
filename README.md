@@ -13,11 +13,11 @@ The paper asks when representational incompleteness becomes an organizational co
 This repository is also a small, reusable template: one page that is one article, and almost nothing else. Use it to give a paper of yours its own address.
 
 - The page is the article: the full text as plain HTML, with abstract, contents, figures, tables and references. Search engines, Google Scholar and AI agents can read every word without running JavaScript.
-- A slim bar stays at the top while reading, with the logo, **Cite** and **Download PDF**. *Cite* opens a panel with APA, Harvard, ABNT and BibTeX (with copy buttons) and `.bib` / `.ris` files for reference managers.
+- Quiet tools: the logo travels away with the page and four small tools settle into a floating island at the top: **Contents** (on narrower screens), **Cite**, **Download PDF** and **light/dark**. *Cite* opens a panel with APA, Harvard, ABNT and BibTeX (with copy buttons) and `.bib` / `.ris` files for reference managers; *Contents* opens the section list. On phones the island steps aside while you read down and returns when you scroll up. Without JavaScript, the same buttons jump to the contents and to *How to cite* at the end of the page.
 - Comfortable reading on any screen: a readable line length, wide tables scroll sideways on phones, figures scale to the screen. On wide screens the contents sit in the left margin and mark the section being read.
-- Follows the system's light or dark mode, prints cleanly (the bar, contents and citation panel are left out), respects reduced motion, has a skip link and keeps keyboard focus visible.
+- Light and dark: follows the system until the reader picks one with the island's button (remembered on that device, applied before the page paints). Figures sit on the paper by day and on a light plate at night. Prints cleanly (tools, contents and citation panel are left out), respects reduced motion, has a skip link and keeps keyboard focus visible.
 - Made to be found: Google Scholar (Highwire Press) tags with `citation_pdf_url` and `citation_fulltext_html_url`, Dublin Core, Open Graph, Schema.org `ScholarlyArticle` JSON-LD, `sitemap.xml`, open `robots.txt`, `llms.txt`.
-- Static and self-contained: no build step, no framework, no analytics, no cookies, no third-party requests. One small script (copy buttons, contents highlight); the page works without it.
+- Static and self-contained: no build step, no framework, no analytics, no cookies, no third-party requests. Two small scripts (the saved light/dark choice; the island, panels, copy buttons and contents highlight); the page works without them.
 
 ### Make it yours
 
@@ -31,7 +31,8 @@ This repository is also a small, reusable template: one page that is one article
    | `governing-incompleteness.pdf` | Your PDF. If you rename it, update the references to the old name. |
    | `governing-incompleteness.bib`, `.ris` | Your citation for reference managers. |
    | `assets/img/figure-*.webp` | Your figures. |
-   | `assets/img/logo.png`, `logo-dark.png` | Your logo or wordmark (transparent PNG, about 108 px tall), and a lighter version for dark mode. |
+   | `assets/img/logo.png` | Your logo or wordmark: a transparent PNG, about 108 px tall. The page paints it in the brand colour of each theme (it is used as a mask), so one file serves light and dark. |
+   | `assets/img/logo-dark.png` | The same logo in the dark-theme colour, used only by `404.html`. |
    | `favicon.ico`, `assets/img/icon-192.png`, `assets/img/apple-touch-icon.png` | Your icons. |
    | `assets/img/og.png` | Link-preview image, 1200 × 630. |
    | `404.html` | Title and logo text. |
@@ -44,7 +45,7 @@ This repository is also a small, reusable template: one page that is one article
 
    Shortcut: search the project for `contradado.com.br`, `Contradado` and `governing-incompleteness`. Every match is something to replace.
 
-   If you edit `site.css` or `site.js`, change the `?v=` value after them in `index.html` (any new value), so browsers fetch the new files.
+   If you edit `site.css`, `site.js` or `theme.js`, change the `?v=` value after them in `index.html` (any new value), so browsers fetch the new files.
 
 4. **Check the PDF's internal title** (document properties). Browser tabs and search results show it, and publisher proofs often carry a file code instead of the article title.
 5. **Preview locally**: open `docs/index.html`, or serve the folder:
@@ -64,7 +65,8 @@ docs/
   index.html            the article: metadata + full text
   404.html              minimal not-found page
   assets/css/site.css   styles (light, dark, print)
-  assets/js/site.js     optional extras: copy buttons, contents highlight, opens the citation panel
+  assets/js/theme.js    applies a saved light/dark choice before the page paints
+  assets/js/site.js     optional extras: the island, contents and citation panels, copy buttons, contents highlight, theme button
   assets/img/           logo, figures, icons, preview image
   governing-incompleteness.pdf  .bib  .ris
   robots.txt  sitemap.xml  llms.txt  CNAME  .nojekyll  favicon.ico
