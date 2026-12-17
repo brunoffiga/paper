@@ -86,8 +86,9 @@
   }
   function panel(btnId, dlgId, source) {
     var btn = $(btnId), dlg = $(dlgId);
-    if (!canDialog || !btn || !dlg || !source) return null;
-    cloneInto(dlg, source);
+    if (!canDialog || !btn || !dlg) return null;
+    if (source) cloneInto(dlg, source); // contents: copied from the page; citation: already in the panel
+    btn.hidden = false;
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       dlg.showModal();
@@ -104,7 +105,7 @@
   }
   var tocList = document.querySelector('#contents ol');
   var dToc = panel('b-toc', 'dlg-toc', tocList);
-  var dCite = panel('b-cite', 'dlg-cite', document.querySelector('#cite .cite-body'));
+  var dCite = panel('b-cite', 'dlg-cite', null);
   if (dToc) dToc.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;

@@ -73,9 +73,9 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<script src="assets/js/theme.js?v=236dfa9f"></script>
-<link rel="stylesheet" href="assets/css/site.css?v=236dfa9f">
-<script src="assets/js/site.js?v=236dfa9f" defer></script>
+<script src="assets/js/theme.js?v=99dddb81"></script>
+<link rel="stylesheet" href="assets/css/site.css?v=99dddb81">
+<script src="assets/js/site.js?v=99dddb81" defer></script>
 
 <script type="application/ld+json">
 {
@@ -230,7 +230,7 @@
   <a class="brand" href="./" aria-label="Contradado, top of the page"><span class="mark" aria-hidden="true"></span></a>
   <div class="island" role="group" aria-label="Article tools">
     <a class="btn" id="b-toc" href="#contents" aria-label="Contents" title="Contents"><svg aria-hidden="true"><use href="#i-list"/></svg></a>
-    <a class="btn" id="b-cite" href="#cite" aria-label="Cite this article" title="Cite"><svg aria-hidden="true"><use href="#i-quote"/></svg></a>
+    <button class="btn" id="b-cite" type="button" aria-label="Cite this article" title="Cite" hidden><svg aria-hidden="true"><use href="#i-quote"/></svg></button>
     <a class="btn" id="b-pdf" href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes-AAM.pdf" type="application/pdf" aria-label="Download PDF" title="Download PDF"><svg aria-hidden="true"><use href="#i-down"/></svg></a>
     <button class="btn" id="b-theme" type="button" aria-label="Switch to dark mode" title="Dark mode" hidden><svg aria-hidden="true"><use id="u-theme" href="#i-moon"/></svg></button>
   </div>
@@ -435,9 +435,19 @@
 </ul>
 </section>
 </article>
-<section id="cite" class="cite" aria-labelledby="cite-h">
-<h2 id="cite-h">How to cite</h2>
-<div class="cite-body">
+</main>
+<footer class="foot">
+  <p>Author accepted manuscript, <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">CC BY-NC 4.0</a>. Version of record: <a href="https://doi.org/10.1108/K-06-2026-1700">doi:10.1108/K-06-2026-1700</a>.</p>
+  <p class="links"><a href="governing-incompleteness.pdf">Download PDF</a> <a href="https://orcid.org/0009-0005-4742-1093">Author on ORCID</a></p>
+</footer>
+<p class="sr" id="live" aria-live="polite"></p>
+<dialog class="dlg" id="dlg-toc" aria-labelledby="dlg-toc-h"><div class="dlg-in">
+  <div class="dlg-h"><h2 id="dlg-toc-h" tabindex="-1">Contents</h2><button class="btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-b"></div>
+</div></dialog>
+<dialog class="dlg" id="dlg-cite" aria-labelledby="dlg-cite-h"><div class="dlg-in">
+  <div class="dlg-h"><h2 id="dlg-cite-h" tabindex="-1">Cite this article</h2><button class="btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-b"><div class="cite-body">
 <p>Please cite the version of record.</p>
 <div class="fmt"><p class="fmt-h">APA 7<button class="copy" type="button" hidden>Copy</button></p><p class="fmt-t" id="c-apa">Figueiredo, B. F. (2026). Governing incompleteness: Coordinative adequacy and the limits of computational observation. <i>Kybernetes</i>. Advance online publication. https://doi.org/10.1108/K-06-2026-1700</p></div>
 <div class="fmt"><p class="fmt-h">Emerald (Harvard)<button class="copy" type="button" hidden>Copy</button></p><p class="fmt-t" id="c-harvard">Figueiredo, B.F. (2026), “Governing incompleteness: coordinative adequacy and the limits of computational observation”, <i>Kybernetes</i>, ahead-of-print, https://doi.org/10.1108/K-06-2026-1700</p></div>
@@ -453,21 +463,7 @@
   url       = {https://doi.org/10.1108/K-06-2026-1700}
 }</pre></div>
 <p class="files"><a href="governing-incompleteness.bib" download>BibTeX file (.bib)</a> <a href="governing-incompleteness.ris" download>RIS file (.ris)</a> <a href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes-AAM.pdf">PDF</a></p>
-</div>
-</section>
-</main>
-<footer class="foot">
-  <p>Author accepted manuscript, <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license">CC BY-NC 4.0</a>. Version of record: <a href="https://doi.org/10.1108/K-06-2026-1700">doi:10.1108/K-06-2026-1700</a>.</p>
-  <p class="links"><a href="governing-incompleteness.pdf">Download PDF</a> <a href="#cite">How to cite</a> <a href="https://orcid.org/0009-0005-4742-1093">Author on ORCID</a></p>
-</footer>
-<p class="sr" id="live" aria-live="polite"></p>
-<dialog class="dlg" id="dlg-toc" aria-labelledby="dlg-toc-h"><div class="dlg-in">
-  <div class="dlg-h"><h2 id="dlg-toc-h" tabindex="-1">Contents</h2><button class="btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div class="dlg-b"></div>
-</div></dialog>
-<dialog class="dlg" id="dlg-cite" aria-labelledby="dlg-cite-h"><div class="dlg-in">
-  <div class="dlg-h"><h2 id="dlg-cite-h" tabindex="-1">Cite this article</h2><button class="btn" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div class="dlg-b"></div>
+</div></div>
 </div></dialog>
 </body>
 </html>
