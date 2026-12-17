@@ -143,7 +143,6 @@
 <svg class="sprite" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
-<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
@@ -158,7 +157,6 @@
   <div class="island" id="island" role="group" aria-label="Document">
     <button class="btn" id="b-find" type="button" aria-label="Search in document" aria-controls="find" aria-expanded="false" title="Search (Ctrl+F)"><svg><use href="#i-search"/></svg></button>
     <a class="btn" id="b-dl" href="governing-incompleteness.pdf" download="Figueiredo-2026-Governing-incompleteness-Kybernetes.pdf" aria-label="Download PDF" title="Download PDF"><svg><use href="#i-down"/></svg></a>
-    <a class="btn" id="b-open" href="governing-incompleteness.pdf" target="_blank" rel="noopener" aria-label="Open PDF in a new tab" title="Open PDF"><svg><use href="#i-open"/></svg></a>
     <button class="btn" id="b-full" type="button" aria-label="Full screen" aria-pressed="false" title="Full screen (F)"><svg><use id="u-full" href="#i-expand"/></svg></button>
   </div>
   <div class="find" id="find" role="search">
@@ -182,8 +180,7 @@
 <main id="reader" data-pdf="governing-incompleteness.pdf" aria-label="Article">
   <h1 class="sr">Governing incompleteness: coordinative adequacy and the limits of computational observation</h1>
   <div id="progress" role="progressbar" aria-label="Loading document" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-  <div class="sheet" aria-hidden="true"></div>
-  <div id="viewerContainer" tabindex="0" role="region" aria-label="Document pages"><div id="viewer" class="pdfViewer"></div></div>
+  <div id="viewerContainer" tabindex="0" role="region" aria-label="Document pages"><div id="viewer" class="pdfViewer"></div><div class="sheet" aria-hidden="true"></div></div>
   <div id="fallback" class="fallback" role="alert" hidden>
     <p>The reader could not start.</p>
     <a class="open" href="governing-incompleteness.pdf">Open the PDF</a>

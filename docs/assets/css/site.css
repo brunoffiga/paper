@@ -9,6 +9,7 @@
   --bar:56px; --g:28px;
   --safe-t:env(safe-area-inset-top,0px);
   --top:calc(var(--bar) + var(--safe-t) + var(--g));   /* where the first page starts */
+  --edge:clamp(10px,1.6vw,24px);                       /* inset of the logo and the islands */
   --page-shadow:0 1px 2px rgba(60,40,20,.12),0 10px 30px rgba(60,40,20,.09);
 }
 @media (max-width:599px){:root{--g:10px}}
@@ -32,21 +33,24 @@ body{height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:va
 /* ---------- top: logo + island ---------- */
 /* The header floats over the document. At the top of the page it reads as a plain header;
    as the document scrolls, the logo travels up with it and the actions settle into an island. */
-.top{position:fixed;z-index:6;top:0;left:0;right:0;height:calc(var(--bar) + var(--safe-t));pointer-events:none}
+/* overflow + scrollbar-gutter keep the islands clear of the document's scrollbar on systems that show one */
+.top{position:fixed;z-index:6;top:0;left:0;right:0;height:calc(var(--bar) + var(--safe-t));overflow:hidden;scrollbar-gutter:stable;pointer-events:none}
 .top > *{pointer-events:auto}
-.brand{position:absolute;top:calc(var(--safe-t) + 8px);left:max(14px,env(safe-area-inset-left));display:block;padding:2px;border-radius:8px;
+.brand{position:absolute;top:calc(var(--safe-t) + 8px);left:max(var(--edge),env(safe-area-inset-left));display:block;padding:2px;border-radius:8px;
   transform:translate3d(0,calc(var(--sy,0) * -1px),0);opacity:calc(1 - var(--sy,0) / 44)}
 .brand img{display:block;height:36px;width:auto}
 .past .brand{visibility:hidden}
 .island,.find,.dock{border:1px solid transparent;border-radius:15px}
-.island{position:absolute;top:calc(var(--safe-t) + 5px);right:max(10px,env(safe-area-inset-right));display:flex;gap:2px;padding:2px;
-  transition:background-color .3s var(--ease),border-color .3s var(--ease),opacity .18s}
+.island{position:absolute;top:calc(var(--safe-t) + 5px);right:max(var(--edge),env(safe-area-inset-right));display:flex;gap:2px;padding:2px;
+  transition:background-color .3s var(--ease),border-color .3s var(--ease),opacity .25s var(--ease),transform .35s var(--ease)}
 .scrolled .island,[data-immersive] .island,.find,.dock{background:var(--glass);border-color:var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
-[data-immersive] #b-dl,[data-immersive] #b-open{display:none}
+[data-immersive] #b-dl{display:none}
+/* phones and tablets: while reading, both islands step aside; scrolling up or a tap brings them back */
+.chrome-away.scrolled:not(.searching) .island:not(:focus-within){opacity:0;pointer-events:none;transform:translate3d(0,calc(-100% - 12px),0)}
 [data-immersive] .brand{visibility:hidden}
 
 /* search: the island widens into a search field */
-.find{position:absolute;top:calc(var(--safe-t) + 5px);right:max(10px,env(safe-area-inset-right));display:flex;align-items:center;gap:2px;width:min(420px,calc(100vw - 20px));padding:2px 2px 2px 14px;
+.find{position:absolute;top:calc(var(--safe-t) + 5px);right:max(var(--edge),env(safe-area-inset-right));display:flex;align-items:center;gap:2px;width:min(420px,calc(100% - 2 * var(--edge)));padding:2px 2px 2px 14px;
   clip-path:inset(0 0 0 calc(100% - var(--iw,170px)) round 15px);opacity:0;visibility:hidden;
   transition:clip-path .32s var(--ease),opacity .16s .08s,visibility 0s .32s}
 .searching .find{clip-path:inset(0 0 0 0 round 15px);opacity:1;visibility:visible;transition:clip-path .32s var(--ease),opacity .1s,visibility 0s}
@@ -58,14 +62,15 @@ body{height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:va
 .find output{padding:0 6px;color:var(--muted);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .find output:empty{display:none}
 .find .btn{width:38px}
-@media (max-width:599px){.find{left:10px;width:auto}}
+@media (max-width:599px){.find{left:var(--edge);width:auto}}
 
 /* ---------- reader ---------- */
 #reader{position:fixed;inset:0}
-#viewerContainer{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;opacity:0;transition:opacity .3s}
+#viewerContainer{position:absolute;inset:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+#viewer{opacity:0;transition:opacity .3s}
 #viewerContainer:focus,#viewerContainer:focus-visible{outline:0}
 .kbd #viewerContainer:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
-.ready #viewerContainer{opacity:1}
+.ready #viewer{opacity:1}
 .pdfViewer{--page-margin:0 auto 16px;--page-border:0;padding:var(--top) 0 112px}
 .pdfViewer .page{box-shadow:var(--page-shadow)}
 .pdfViewer .textLayer .highlight{--highlight-bg-color:rgba(119,61,31,.2);--highlight-selected-bg-color:rgba(119,61,31,.45)}
@@ -80,10 +85,10 @@ body{height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:va
 .ready #progress{opacity:0;transition:opacity .4s}
 
 /* ---------- bottom island: pages & zoom ---------- */
-.dock{position:fixed;z-index:6;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;padding:2px;max-width:calc(100vw - 16px);
+.dock{position:fixed;z-index:6;left:calc(50% - var(--sbw,0px) / 2);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;padding:2px;max-width:calc(100vw - 16px);
   transform:translate3d(-50%,0,0);opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .35s var(--ease)}
 .ready .dock{opacity:1;pointer-events:auto}
-.ready.dock-away .dock:not(:focus-within){opacity:0;pointer-events:none;transform:translate3d(-50%,calc(100% + 24px),0)}
+.ready.chrome-away .dock:not(:focus-within){opacity:0;pointer-events:none;transform:translate3d(-50%,calc(100% + 24px),0)}
 .sep{width:1px;height:20px;margin:0 3px;background:var(--line)}
 .pg{display:flex;align-items:center;gap:5px;padding:0 6px;font-variant-numeric:tabular-nums}
 .pg input{width:2.2em;padding:2px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:inherit;font-size:16px;text-align:center}

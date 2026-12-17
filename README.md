@@ -14,7 +14,7 @@ This repository is also a small, reusable template: one page that opens one PDF,
 
 - Opens straight into the document: continuous reading, zoom, search, text selection, full screen where the browser allows it, download.
 - Two quiet islands: as the page scrolls, the logo travels away and the actions settle into a floating island at the top (search expands from it); pages and zoom sit in a second island at the bottom.
-- Works on phones: pinch and double-tap zoom that spring back to the reading size, a bottom island that steps aside while reading and returns with a tap.
+- Works on phones and tablets: pinch and double-tap zoom that spring back to the reading size; both islands step aside while reading and return when scrolling up or with a tap.
 - Made to be found: Google Scholar (Highwire Press) tags, Dublin Core, Open Graph, Schema.org `ScholarlyArticle` JSON-LD, `sitemap.xml`, open `robots.txt`, `llms.txt`.
 - Static and self-contained: no build step, no framework, no analytics, no cookies, no third-party requests. PDF.js is bundled.
 - If JavaScript is off or the reader fails, a direct link to the PDF is shown.

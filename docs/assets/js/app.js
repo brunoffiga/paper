@@ -39,6 +39,10 @@ linkService.setViewer(pdfViewer);
 let mode = 'auto', fitting = false, ready = false, numPages = 0, quietUntil = 0;
 let pinch = null, pinchRaf = 0, lastPinch = 0, touch = null, lastTap = null, tapTimer = 0;
 let zoomRaf = 0, zoomTarget = 0;
+// Scrolling that the reader causes itself (page jumps, links, search, zoom) must not hide the islands.
+const quiet = (ms = 700) => { quietUntil = Math.max(quietUntil, performance.now() + ms); };
+const setChrome = (on) => root.classList.toggle('chrome-away', !on);
+const syncScrollbar = () => root.style.setProperty('--sbw', (container.offsetWidth - container.clientWidth) + 'px');
 
 /* ---------- geometry ---------- */
 const padTop = () => parseFloat(getComputedStyle(viewerEl).paddingTop) || 0;
@@ -60,7 +64,7 @@ function setScaleAt(s, pt, delay) {
   const cur = pdfViewer.currentScale;
   s = clamp(s, MIN, MAX);
   if (Math.abs(s - cur) < 0.001) return;
-  quietUntil = performance.now() + 450;
+  quiet(450);
   const r = container.getBoundingClientRect();
   const [x, y] = pt || [r.left + r.width / 2, r.top + r.height / 2];
   pdfViewer.updateScale({ drawingDelay: delay, scaleFactor: s / cur, origin: [x - r.left + container.offsetLeft, y - r.top + container.offsetTop] });
@@ -85,6 +89,7 @@ function fit(next = mode, animate = false) {
   const s = scales();
   if (!s || !next) return;
   const settle = () => {
+    quiet();
     fitting = true;
     try { pdfViewer.currentScale = clamp(s[next], MIN, MAX); } finally { fitting = false; }
     mode = next;
@@ -106,7 +111,7 @@ function zoomStep(dir) {
 let refitRaf = 0;
 new ResizeObserver(() => {
   if (ready && mode) { cancelAnimationFrame(refitRaf); refitRaf = requestAnimationFrame(() => fit(mode)); }
-  setIslandWidth();
+  setIslandWidth(); syncScrollbar();
 }).observe(container);
 
 /* ---------- pages ---------- */
@@ -118,27 +123,29 @@ function syncPage(n) {
 }
 eventBus.on('pagechanging', (e) => syncPage(e.pageNumber));
 // Pages and link targets land where the first page starts, below the header.
-const clearHeader = () => { container.scrollTop = Math.max(0, container.scrollTop - padTop()); };
+const clearHeader = () => { quiet(); container.scrollTop = Math.max(0, container.scrollTop - padTop()); };
 function goto(n) {
   if (!(n >= 1 && n <= numPages)) return;
+  quiet();
   pdfViewer.currentPageNumber = n;
   clearHeader();
 }
 for (const m of ['goToDestination', 'goToPage']) {
   const orig = linkService[m].bind(linkService);
-  linkService[m] = async (...args) => { await orig(...args); clearHeader(); };
+  linkService[m] = async (...args) => { quiet(1200); await orig(...args); clearHeader(); };
 }
 pgin.addEventListener('focus', () => pgin.select());
 pgin.addEventListener('change', () => {
   const n = parseInt(pgin.value, 10);
   if (n) goto(clamp(n, 1, numPages));
   syncPage(pdfViewer.currentPageNumber);
+  setChrome(true);
 });
 pgin.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { pgin.dispatchEvent(new Event('change')); pgin.blur(); if (!coarse) container.focus({ preventScroll: true }); }
 });
-bPrev.onclick = () => goto(pdfViewer.currentPageNumber - 1);
-bNext.onclick = () => goto(pdfViewer.currentPageNumber + 1);
+bPrev.onclick = () => { goto(pdfViewer.currentPageNumber - 1); setChrome(true); };
+bNext.onclick = () => { goto(pdfViewer.currentPageNumber + 1); setChrome(true); };
 $('b-zi').onclick = () => zoomStep(1);
 $('b-zo').onclick = () => zoomStep(-1);
 
@@ -165,7 +172,7 @@ function closeFind() {
 }
 let findAt = 0;
 function doFind(type, back = false) {
-  findAt = performance.now();
+  findAt = performance.now(); quiet(1500);
   eventBus.dispatch('find', { source: window, type, query: findq.value, caseSensitive: false, entireWord: false, highlightAll: true, findPrevious: back, matchDiacritics: false, phraseSearch: true });
 }
 let ft = 0;
@@ -248,20 +255,25 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- scroll: logo travels with the page, actions settle into the island; bottom island steps aside on phones ---------- */
-let sRaf = 0, lastY = 0, isScrolled = false, isPast = false;
-const setDock = (on) => root.classList.toggle('dock-away', !on);
+// Desktop: the actions become an island as soon as the page moves. Phones and tablets: the header
+// stays a header near the top; further down both islands step aside while reading and come back
+// when scrolling up (by more than a small distance, so slow reading doesn't make them flicker).
+let sRaf = 0, lastY = 0, run = 0, isScrolled = false, isPast = false;
+const islandFrom = coarse ? 44 : 2;
 function onScroll() {
   sRaf = 0;
-  const y = Math.max(0, container.scrollTop);
-  topBar.style.setProperty('--sy', Math.min(y, 60).toFixed(1));
-  if ((y > 2) !== isScrolled) { isScrolled = y > 2; root.classList.toggle('scrolled', isScrolled); }
-  if ((y > 44) !== isPast) { isPast = y > 44; root.classList.toggle('past', isPast); }
-  if (coarse && !pinch && performance.now() > quietUntil) {
-    const dy = y - lastY;
-    if (y < 40 || y + container.clientHeight >= container.scrollHeight - 40 || dy < -6) setDock(true);
-    else if (dy > 6) setDock(false);
-  }
+  const y = Math.max(0, container.scrollTop), dy = y - lastY;
   lastY = y;
+  topBar.style.setProperty('--sy', Math.min(y, 60).toFixed(1));
+  if ((y > islandFrom) !== isScrolled) { isScrolled = y > islandFrom; root.classList.toggle('scrolled', isScrolled); }
+  if ((y > 44) !== isPast) { isPast = y > 44; root.classList.toggle('past', isPast); }
+  if (!coarse) return;
+  if (pinch || performance.now() < quietUntil) { run = 0; return; }
+  if (dy && (dy > 0) !== (run > 0)) run = 0;
+  run += dy;
+  if (y <= 44 || y + container.clientHeight >= container.scrollHeight - 40) setChrome(true);
+  else if (run > 28) setChrome(false);
+  else if (run < -28) setChrome(true);
 }
 container.addEventListener('scroll', () => { if (!sRaf) sRaf = requestAnimationFrame(onScroll); }, { passive: true });
 
@@ -311,7 +323,7 @@ function onTouchEnd(e) {
     // single tap on phones shows or hides the bottom island
     lastTap = { t: e.timeStamp, x: p.clientX, y: p.clientY };
     clearTimeout(tapTimer);
-    if (coarse) tapTimer = setTimeout(() => setDock(root.classList.contains('dock-away')), 330);
+    if (coarse) tapTimer = setTimeout(() => setChrome(root.classList.contains('chrome-away')), 330);
   }
 }
 document.addEventListener('touchend', onTouchEnd, { passive: true });
@@ -344,13 +356,14 @@ function show() {
   ready = true;
   root.classList.add('ready'); root.dataset.state = 'ready';
   $('fallback').hidden = true;
-  setIslandWidth();
+  setIslandWidth(); syncScrollbar();
   if (!coarse) container.focus({ preventScroll: true });
   setTimeout(() => bar.remove(), 600);
 }
 function applyHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
+  quiet(1200);
   linkService.setHash(h);
   if (/(^|&)page=/.test(h)) clearHeader();
 }
