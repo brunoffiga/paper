@@ -2,7 +2,7 @@
 
 **Live:** [contradado.com.br](https://contradado.com.br), the full text in HTML, with the PDF to download
 
-[Figueiredo, B.F.](https://orcid.org/0009-0005-4742-1093) (2026), "Governing incompleteness: coordinative adequacy and the limits of computational observation", *Kybernetes*, Vol. 55 No. 11, pp. 1-12. [doi:10.1108/K-06-2026-1700](https://doi.org/10.1108/K-06-2026-1700)
+[Figueiredo, B.F.](https://orcid.org/0009-0005-4742-1093) (2026), "Governing incompleteness: coordinative adequacy and the limits of computational observation", *Kybernetes*, Vol. 55 No. 11. [doi:10.1108/K-06-2026-1700](https://doi.org/10.1108/K-06-2026-1700)
 
 The paper asks when representational incompleteness becomes an organizational coordination problem. It develops *coordinative adequacy* as a second-order, regime-level criterion for evaluating computational observation regimes: incompleteness matters when task-relevant loss makes different states decision-equivalent and authorized use makes that loss consequential for affected parties. A retrospective application to the Post Office Horizon case probes the argument's diagnostic reach.
 
@@ -16,7 +16,7 @@ This repository is also a small, reusable template: one page that is one article
 - Quiet tools: the logo travels away with the page and four small tools settle into a floating island at the top: **Contents** (on narrower screens), **Cite**, **Download PDF** and **light/dark**. *Cite* opens a panel with APA 7, Emerald (Harvard), ABNT and BibTeX (with copy buttons) and `.bib` / `.ris` files for reference managers; *Contents* opens the section list. Panels close with the close button, Esc, a tap outside, or by pulling their title bar down. On phones the island steps aside while you read down and returns when you scroll up. Without JavaScript, *Contents* jumps to the section list and *Cite* is not shown (the citation metadata in the page head still serves reference managers).
 - Comfortable reading on any screen: a readable line length, wide tables scroll sideways on phones, figures scale to the screen. On wide screens the contents sit in the left margin and mark the section being read.
 - Light and dark: follows the system until the reader picks one with the island's button (remembered on that device, applied before the page paints). Figures sit on the paper by day and on a light plate at night. Prints cleanly (tools, contents and citation panel are left out), respects reduced motion, has a skip link and keeps keyboard focus visible.
-- Made to be found: Google Scholar (Highwire Press) tags with `citation_pdf_url` and `citation_fulltext_html_url`, Dublin Core, Open Graph, Schema.org JSON-LD (`ScholarlyArticle`, plus `WebSite` and `Organization` for the site name and logo), `sitemap.xml`, open `robots.txt`, `llms.txt`, and a GitHub Action that notifies IndexNow (Bing and others) after each deployment.
+- Made to be found: Google Scholar (Highwire Press) tags with `citation_pdf_url`, `citation_fulltext_html_url` and one `citation_reference` per reference; Dublin Core; Open Graph; Schema.org JSON-LD (`ScholarlyArticle` with its issue, volume and journal and the list of works it cites, plus `WebSite` and `Organization` for the site name and logo); `sameAs` links that tie the article and its author to the same records elsewhere (DOI, Wikidata, OpenAlex, ORCID); `sitemap.xml`, open `robots.txt`, `llms.txt`, and a GitHub Action that notifies IndexNow (Bing and others) after each deployment.
 - Static and self-contained: no build step, no framework, no analytics, no cookies, no third-party requests. Two small scripts (the saved light/dark choice; the island, panels, copy buttons and contents highlight); the page works without them.
 
 ### Make it yours
@@ -27,7 +27,7 @@ This repository is also a small, reusable template: one page that is one article
 
    | File | What to change |
    |---|---|
-   | `index.html` | The `<head>`: title, description, `citation_*` tags, `DC.*`, Open Graph and the JSON-LD block. The body: front matter, licence notice, citation formats, abstract, contents, sections, figures, tables, references, and the PDF's download name. |
+   | `index.html` | The `<head>`: title, description, `citation_*` tags (including one `citation_reference` per reference), `DC.*`, Open Graph and the JSON-LD block (with `sameAs` links and the `citation` list). The body: front matter, licence notice, citation formats, abstract, contents, sections, figures, tables, references, and the PDF's download name. |
    | `governing-incompleteness.pdf` | Your PDF. If you rename it, update the references to the old name. |
    | `governing-incompleteness.bib`, `.ris` | Your citation for reference managers. |
    | `assets/img/figure-*.webp` | Your figures. |
@@ -60,6 +60,8 @@ This repository is also a small, reusable template: one page that is one article
    Without a custom domain the site lives at `https://USER.github.io/REPO/`: use that address in the metadata, `sitemap.xml` and `robots.txt`, and in `404.html` change `/assets/...` and `href="/"` to include `/REPO/`.
 
 7. **Tell search engines.** In [Google Search Console](https://search.google.com/search-console), add your domain, submit `sitemap.xml` and use *URL Inspection → Request indexing* on the home page (also after changing the title, description or icon). In [Bing Webmaster Tools](https://www.bing.com/webmasters), import the site from Search Console. From then on, `.github/workflows/indexnow.yml` notifies Bing and the other IndexNow engines after every deployment that changes `docs/`; Google does not use IndexNow.
+
+8. **Keep the record current.** When the journal assigns the article to an issue, update volume, issue and pages together, copied from the publisher's article page (early-view articles often carry provisional pages, such as 1-12, that change with the issue): the `citation_volume`, `citation_issue`, `citation_firstpage` and `citation_lastpage` tags, `DC.source`, the JSON-LD (`isPartOf`, `pageStart`, `pageEnd`), the four formats in the *Cite* panel, `.bib`, `.ris`, `CITATION.cff`, `llms.txt` and the citation at the top of this README. When the article and its author get records elsewhere (Wikidata, OpenAlex), add their addresses to the `sameAs` lists in the JSON-LD.
 
 ### How it is built
 
