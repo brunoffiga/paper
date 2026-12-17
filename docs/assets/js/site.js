@@ -75,99 +75,161 @@
     window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   });
 
-  /* ---------- panels: contents and citation (without JavaScript the buttons jump to those sections) ---------- */
+  /* ---------- panels: contents and citation ---------- */
+  // Without JavaScript, Contents jumps to the list in the page and Cite stays hidden.
   var canDialog = typeof HTMLDialogElement === 'function' && 'showModal' in HTMLDialogElement.prototype;
   var copyOk = !!(navigator.clipboard && window.isSecureContext);
+  var asSheet = matchMedia('(max-width: 599px)');
   function cloneInto(dlg, source) {
     var body = dlg.querySelector('.dlg-b'), copy = source.cloneNode(true);
     copy.removeAttribute('id');
     copy.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
     body.appendChild(copy);
   }
-  /* hold the panel's top (title bar) and pull it down: past a short distance, or with a quick flick, it closes */
-  function resetDrag(dlg) {
-    dlg.classList.remove('dragging', 'settling', 'leaving');
-    dlg.style.transform = ''; dlg.style.removeProperty('--pull');
-  }
-  function dragToClose(dlg) {
-    var head = dlg.querySelector('.dlg-h');
-    if (!head || !window.PointerEvent) return;
-    var id = null, y0 = 0, dy = 0, lastY = 0, lastT = 0, v = 0, moving = false;
-    head.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || e.target.closest('button') || dlg.classList.contains('leaving')) return;
-      id = e.pointerId; y0 = lastY = e.clientY; lastT = e.timeStamp; dy = 0; v = 0; moving = false;
-      try { head.setPointerCapture(id); } catch (err) {}
-    });
-    head.addEventListener('pointermove', function (e) {
-      if (e.pointerId !== id) return;
-      var d = e.clientY - y0;
-      if (!moving) {
-        if (Math.abs(d) < 6) return; // a tap stays a tap
-        moving = true; dlg.classList.remove('settling'); dlg.classList.add('dragging');
-      }
-      var dt = e.timeStamp - lastT;
-      if (dt > 0) v = 0.7 * ((e.clientY - lastY) / dt) + 0.3 * v;
-      lastY = e.clientY; lastT = e.timeStamp;
-      dy = d > 0 ? d : d / 6; // upwards it barely gives
-      dlg.style.transform = 'translate3d(0,' + dy + 'px,0)';
-      dlg.style.setProperty('--pull', Math.max(0, Math.min(1, 1 - dy / dlg.offsetHeight)).toFixed(3));
-    });
-    function end(e) {
-      if (e.pointerId !== id) return;
-      id = null;
-      if (!moving) return;
-      moving = false;
-      dlg.classList.remove('dragging');
-      var shut = e.type === 'pointerup' && dy > 0 && (dy > Math.min(120, dlg.offsetHeight * 0.3) || (v > 0.45 && dy > 24));
-      if (shut && reduceMotion.matches) { dlg.close(); return; }
-      if (shut) {
-        dlg.classList.add('leaving');
-        dlg.style.transform = 'translate3d(0,' + (innerHeight - dlg.getBoundingClientRect().top + 8) + 'px,0)';
-        dlg.style.setProperty('--pull', '0');
-        var done = false, finish = function () { if (!done) { done = true; dlg.close(); } };
-        dlg.addEventListener('transitionend', finish, { once: true });
-        setTimeout(finish, 320);
-      } else {
-        dlg.classList.add('settling');
-        dlg.style.transform = ''; dlg.style.removeProperty('--pull');
-        setTimeout(function () { dlg.classList.remove('settling'); }, 300);
-      }
-    }
-    head.addEventListener('pointerup', end);
-    head.addEventListener('pointercancel', end);
-  }
 
+  // How a panel moves. Held by its title bar, it follows the finger (never above its place).
+  // Let go, it either falls away, keeping the speed it was given and gaining more under a steady
+  // pull until its top edge is below the window, or settles back on a spring that does not bounce.
+  // The dimmed page clears in step with how far the panel has travelled.
+  // Closed by its button, Esc or a tap outside: on phones the sheet falls away the same way;
+  // on larger screens the panel fades where it is.
+  var FALL = 240;      // ms for a panel at rest to fall out of view; a flick makes it shorter
+  var SPRING = 0.032;  // 1/ms, critically damped: back in place in about a quarter of a second
   function panel(btnId, dlgId, source) {
     var btn = $(btnId), dlg = $(dlgId);
     if (!canDialog || !btn || !dlg) return null;
     if (source) cloneInto(dlg, source); // contents: copied from the page; citation: already in the panel
     btn.hidden = false;
+
+    var y = 0, span = 1, frame = 0, leaving = false, after = null;
+    function place(ny) {
+      y = ny;
+      dlg.style.transform = y ? 'translate3d(0,' + y.toFixed(2) + 'px,0)' : '';
+      if (y) dlg.style.setProperty('--pull', Math.max(0, 1 - y / span).toFixed(3)); else dlg.style.removeProperty('--pull');
+    }
+    // the travel that takes the panel's top edge just below the window
+    function measure() { span = Math.max(1, innerHeight - (dlg.getBoundingClientRect().top - y)); }
+    function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+    function animate(step) {
+      stop();
+      var last = 0;
+      frame = requestAnimationFrame(function tick(now) {
+        var dt = last ? Math.min(34, Math.max(0, now - last)) : 16; // a dropped frame slows the motion, never jumps it
+        last = now;
+        if (step(dt) === false) { frame = 0; return; }
+        frame = requestAnimationFrame(tick);
+      });
+    }
+    function leave(v0, done) {
+      if (leaving || !dlg.open) return;
+      leaving = true; after = done || null;
+      root.classList.remove('dlg-open'); // the page is free again: a jump from the contents starts right away
+      if (reduceMotion.matches) { dlg.close(); return; }
+      measure();
+      if (asSheet.matches || y > 0) {
+        var v = Math.max(0, v0 || 0), g = 2 * span / (FALL * FALL);
+        animate(function (dt) {
+          v += g * dt;
+          place(Math.min(span, y + v * dt));
+          if (y >= span) { dlg.close(); return false; }
+        });
+      } else {
+        var t = 0;
+        animate(function (dt) {
+          t += dt;
+          var p = Math.min(1, t / 160), e = p * p;
+          dlg.style.opacity = (1 - e).toFixed(3);
+          dlg.style.transform = 'translate3d(0,' + (8 * e).toFixed(2) + 'px,0)';
+          dlg.style.setProperty('--pull', (1 - e).toFixed(3));
+          if (p >= 1) { dlg.close(); return false; }
+        });
+      }
+    }
+    function settle(v0) {
+      var x0 = Math.max(0, y), w = SPRING, c = v0 + w * x0, t = 0;
+      if (x0 < 0.5 && v0 <= 0) { place(0); return; }
+      animate(function (dt) {
+        t += dt;
+        var e = Math.exp(-w * t), x = (x0 + c * t) * e, v = (c - w * (x0 + c * t)) * e;
+        if (x <= 0 || (x < 0.4 && Math.abs(v) < 0.05)) { place(0); return false; }
+        place(x);
+      });
+    }
+
+    var head = dlg.querySelector('.dlg-h'), pid = null, y0 = 0, base = 0, held = false, trail = [];
+    function speed(now) { // px/ms over the last tenth of a second; zero if the finger had come to rest
+      var n = trail.length;
+      if (n < 2 || now - trail[n - 1][0] > 80) return 0;
+      var i = n - 1;
+      while (i > 0 && trail[n - 1][0] - trail[i - 1][0] <= 100) i--;
+      var dt = trail[n - 1][0] - trail[i][0];
+      return dt >= 10 ? (trail[n - 1][1] - trail[i][1]) / dt : 0;
+    }
+    if (head && window.PointerEvent) {
+      head.addEventListener('pointerdown', function (e) {
+        if (leaving || pid !== null || e.button !== 0 || e.target.closest('button')) return;
+        pid = e.pointerId; y0 = e.clientY; held = false; trail = [[e.timeStamp, e.clientY]];
+        try { head.setPointerCapture(pid); } catch (err) {}
+      });
+      head.addEventListener('pointermove', function (e) {
+        if (e.pointerId !== pid) return;
+        trail.push([e.timeStamp, e.clientY]);
+        if (trail.length > 16) trail.shift();
+        var d = e.clientY - y0;
+        if (!held) {
+          if (Math.abs(d) < 6) return; // a tap stays a tap
+          held = true; stop();
+          if (dlg.getAnimations) dlg.getAnimations().forEach(function (a) { a.finish(); }); // the opening slide, if still running
+          measure(); base = y; y0 = e.clientY; d = 0; // pick it up from where it is, without a jump
+        }
+        place(Math.max(0, base + d));
+      });
+      var release = function (e) {
+        if (e.pointerId !== pid) return;
+        pid = null;
+        if (!held) return;
+        held = false;
+        var v = speed(e.timeStamp);
+        var reach = y + v * 250; // where it would coast to: speed counts as distance
+        var limit = Math.min(160, Math.max(80, 0.25 * span));
+        if (e.type === 'pointerup' && y > 8 && (reach > limit || v > 0.5)) leave(v); else settle(v); // a flick always closes
+      };
+      head.addEventListener('pointerup', release);
+      head.addEventListener('pointercancel', release);
+    }
+
     btn.addEventListener('click', function (e) {
       e.preventDefault();
+      if (dlg.open) return;
       dlg.showModal();
       dlg.querySelector('h2').focus(); // start at the panel's title: announced, and no focus ring on a button
       root.classList.add('dlg-open');
       var cur = dlg.querySelector('a[aria-current]');
       if (cur) cur.scrollIntoView({ block: 'center' }); // the section being read, in view
+      dlg.classList.toggle('under', dlg.scrollTop > 1);
     });
-    dlg.addEventListener('close', function () { root.classList.remove('dlg-open'); resetDrag(dlg); });
-    dragToClose(dlg);
-    // a click on the dimmed page around the panel closes it
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
-    return dlg;
+    dlg.addEventListener('scroll', function () { dlg.classList.toggle('under', dlg.scrollTop > 1); }, { passive: true });
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); leave(0); }); // Esc: the same way out
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) leave(0); }); // a tap on the dimmed page
+    dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { leave(0); }); });
+    dlg.addEventListener('close', function () {
+      stop(); leaving = false; held = false; pid = null; y = 0;
+      dlg.style.transform = ''; dlg.style.opacity = ''; dlg.style.removeProperty('--pull');
+      root.classList.remove('dlg-open');
+      var f = after; after = null;
+      if (f) f();
+    });
+    return { dlg: dlg, leave: leave };
   }
-  var tocList = document.querySelector('#contents ol');
-  var dToc = panel('b-toc', 'dlg-toc', tocList);
-  var dCite = panel('b-cite', 'dlg-cite', null);
-  if (dToc) dToc.addEventListener('click', function (e) {
+  var tocPanel = panel('b-toc', 'dlg-toc', document.querySelector('#contents ol'));
+  panel('b-cite', 'dlg-cite', null);
+  if (tocPanel) tocPanel.dlg.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
     var target = document.getElementById(a.getAttribute('href').slice(1));
     quiet(1500);
-    dToc.close();
-    // after the jump, keyboard focus continues from the section itself
-    if (target) setTimeout(function () { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }, 0);
+    // the link moves the page now; the panel gets out of the way meanwhile, then focus continues from the section
+    tocPanel.leave(0, function () { if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); } });
   });
 
   /* ---------- copy buttons beside each citation format ---------- */
